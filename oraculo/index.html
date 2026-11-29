@@ -3,7 +3,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oráculo de Yamas y Niyamas · LÎLÂ</title>
 
 <style>
@@ -11,8 +11,6 @@
   --lila: #9f6aa3;
   --amarillo: #ece12a;
   --dorado: #e4b121;
-  --terracota: #c64e3f;
-  --blanco: #ffffff;
 }
 
 * { box-sizing: border-box; }
@@ -20,18 +18,24 @@
 body {
   margin: 0;
   min-height: 100vh;
+  color: white;
   font-family: Poppins, Arial, sans-serif;
-  color: #fff;
   background:
-    radial-gradient(ellipse at top, #b98abe 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 0%, #bd91c4, transparent 60%),
     linear-gradient(145deg, #704779, #9f6aa3 55%, #754a80);
 }
 
 .page {
-  width: min(1100px, 94%);
+  width: min(1050px, 94%);
   margin: auto;
-  padding: 36px 0 55px;
+  padding: 35px 0 50px;
   text-align: center;
+}
+
+.brand {
+  color: #fff2c5;
+  font-size: 13px;
+  letter-spacing: 3px;
 }
 
 h1 {
@@ -39,14 +43,12 @@ h1 {
   font-size: clamp(30px, 5vw, 48px);
   font-weight: normal;
   color: var(--amarillo);
-  margin: 10px 0;
+  margin: 12px 0;
 }
 
 .subtitle {
-  color: #fff4c9;
-  font-size: 14px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
+  color: #fff4d5;
+  font-size: 15px;
 }
 
 .intro {
@@ -57,82 +59,66 @@ h1 {
   border-radius: 18px;
   background: rgba(60,30,70,.22);
   line-height: 1.8;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .intro strong { color: var(--amarillo); }
 
 .instruction {
   color: #fff5c8;
-  margin: 28px 0 20px;
+  margin: 38px 0 8px;
   font-size: 16px;
 }
 
-.deck {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 18px;
+.fan-area {
+  position: relative;
+  width: 100%;
   max-width: 900px;
-  margin: 28px auto;
+  height: 390px;
+  margin: 0 auto;
+  overflow: hidden;
 }
 
 .card {
-  position: relative;
-  width: 100%;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: clamp(95px, 15vw, 145px);
   aspect-ratio: 1241 / 1755;
   padding: 0;
-  border: 0;
+  border: 2px solid var(--dorado);
+  border-radius: 10px;
   background: transparent;
+  overflow: hidden;
+  transform-origin: 50% 100%;
+  transform:
+    translateX(calc(-50% + var(--x)))
+    rotate(var(--angle));
+  transition: transform .35s ease, box-shadow .35s ease;
   cursor: pointer;
-  perspective: 1000px;
+  box-shadow: 0 5px 14px rgba(30,10,40,.4);
   -webkit-tap-highlight-color: transparent;
 }
 
-.card-inner {
-  position: absolute;
-  inset: 0;
-  transition: transform .75s cubic-bezier(.2,.7,.2,1);
-  transform-style: preserve-3d;
-}
-
-.card.flipped .card-inner {
-  transform: rotateY(180deg);
-}
-
-.card-face {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: 9px;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  box-shadow: 0 7px 18px rgba(30,10,40,.35);
-  border: 2px solid rgba(236,225,42,.7);
-}
-
-.card-face img {
+.card img {
+  display: block;
   width: 100%;
   height: 100%;
-  display: block;
   object-fit: cover;
 }
 
-.card-front {
-  transform: rotateY(180deg);
-}
-
-.card:hover:not(.flipped) .card-face {
-  box-shadow: 0 0 18px rgba(236,225,42,.55);
+.card:hover {
+  transform:
+    translateX(calc(-50% + var(--x)))
+    translateY(-25px)
+    rotate(var(--angle));
+  z-index: 20 !important;
+  box-shadow: 0 0 22px rgba(236,225,42,.55);
 }
 
 .card:focus-visible {
   outline: 3px solid var(--amarillo);
-  outline-offset: 5px;
-  border-radius: 9px;
-}
-
-.card.used:not(.flipped) {
-  opacity: .65;
+  outline-offset: 4px;
 }
 
 .actions {
@@ -140,10 +126,10 @@ h1 {
   justify-content: center;
   flex-wrap: wrap;
   gap: 12px;
-  margin: 28px 0;
+  margin: 15px 0 30px;
 }
 
-button.action {
+.action {
   border: 0;
   border-radius: 30px;
   padding: 13px 25px;
@@ -153,65 +139,119 @@ button.action {
   cursor: pointer;
   background: var(--amarillo);
   color: #56345e;
-  transition: transform .2s, opacity .2s;
+  transition: transform .2s;
 }
 
-button.action:hover {
-  transform: translateY(-2px);
-}
+.action:hover { transform: translateY(-2px); }
 
-button.action.secondary {
+.action.secondary {
   color: white;
   background: transparent;
   border: 1px solid var(--amarillo);
 }
 
 .message {
-  min-height: 30px;
+  min-height: 28px;
   color: #fff4c9;
   font-size: 14px;
-  margin: 12px 0;
 }
 
 .footer {
-  margin-top: 42px;
+  margin-top: 35px;
   font-family: Georgia, serif;
   color: #f5e4b8;
   font-size: 17px;
 }
 
-@media (max-width: 700px) {
-  .deck {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .page { padding-top: 25px; }
-  .intro { padding: 18px; font-size: 14px; }
+/* Carta elegida */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(35,15,42,.88);
+  backdrop-filter: blur(7px);
 }
 
-@media (max-width: 380px) {
-  .deck { gap: 9px; }
+.modal.open { display: flex; }
+
+.modal-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  max-height: 95vh;
 }
+
+.revealed-card {
+  width: min(76vw, 390px);
+  max-height: 78vh;
+  aspect-ratio: 1241 / 1755;
+  object-fit: contain;
+  border: 2px solid var(--dorado);
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.45);
+  animation: appear .5s ease both;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: scale(.8) rotateY(90deg); }
+  to { opacity: 1; transform: scale(1) rotateY(0); }
+}
+
+.close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--dorado);
+  border-radius: 50%;
+  background: var(--lila);
+  color: white;
+  font-size: 23px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+@media (max-width: 600px) {
+  .page { padding-top: 25px; }
+  .intro { padding: 18px; }
+  .fan-area { height: 280px; }
+  .card { width: clamp(76px, 19vw, 105px); }
+  .instruction { margin-top: 30px; }
+  .revealed-card { width: min(82vw, 340px); }
+}
+
 </style>
 </head>
 
 <body>
 <main class="page">
 
-  <div class="subtitle">LÎLÂ · Yoga & Arte</div>
+  <div class="brand">LÎLÂ · YOGA & ARTE</div>
 
   <h1>Oráculo de Yamas y Niyamas</h1>
 
-  <p>Diez enseñanzas para observarnos y explorar nuestra vida cotidiana ♡</p>
+  <p class="subtitle">
+    Diez enseñanzas para observarnos y explorar nuestra vida cotidiana ♡
+  </p>
 
   <section class="intro">
     <strong>Una pequeña aproximación a los Yamas y Niyamas ♡</strong>
+
     <p>
       Los Yamas y Niyamas forman parte de las enseñanzas tradicionales
       del yoga. Son principios éticos que nos invitan a reflexionar sobre
       nuestra forma de vivir, de relacionarnos con las demás personas
       y con nosotras mismas.
     </p>
+
     <p>
       Lo que van a encontrar en estas cartas es apenas un pequeño
       acercamiento a estas enseñanzas. Cada principio tiene una profundidad
@@ -219,38 +259,42 @@ button.action.secondary {
       Las explicaciones y los ejemplos que les propongo son una forma
       de llevar algunas de estas ideas a nuestra vida cotidiana.
     </p>
+
     <p>
       No significa que estos principios tengan exactamente el mismo
       significado que les damos hoy, ni que podamos resumirlos en una
       frase o un ejercicio. Pero sí podemos acercarnos a ellos,
       conocerlos y permitir que nos despierten nuevas preguntas.
     </p>
+
     <p>
       A veces, una enseñanza que tiene miles de años puede ayudarnos
       a mirar de otra manera algo que nos pasa hoy.
     </p>
+
     <p>
       La propuesta es esa: observarnos, hacernos preguntas y descubrir
       cómo podemos llevar un poquito más de conciencia a nuestras
       acciones cotidianas.
     </p>
+
     <strong>¡Ahora sí, vamos a jugar! ♡</strong>
   </section>
 
   <p class="instruction">
-    Elegí una carta que te llame la atención y descubrí qué enseñanza
-    tiene para compartir con vos hoy.
+    Elegí una carta que te llame la atención ♡
   </p>
 
-  <div class="deck" id="deck"></div>
+  <div class="fan-area" id="fan"></div>
 
-  <div class="message" id="message" aria-live="polite">
-    Elegí una de las diez cartas ♡
+  <div class="message" id="message">
+    Acercate al mazo y elegí tu carta.
   </div>
 
   <div class="actions">
-    <button class="action" id="shuffle">Mezclar las cartas ↻</button>
-    <button class="action secondary" id="reset">Volver a empezar</button>
+    <button class="action" id="shuffle">
+      Mezclar las cartas ↻
+    </button>
   </div>
 
   <div class="footer">
@@ -260,91 +304,110 @@ button.action.secondary {
 
 </main>
 
+<div class="modal" id="modal" role="dialog" aria-modal="true"
+     aria-label="Tu carta del oráculo">
+  <div class="modal-content">
+    <button class="close" id="close" aria-label="Cerrar">×</button>
+    <img class="revealed-card" id="revealed" src="" alt="Carta elegida">
+    <button class="action" id="chooseAgain">
+      Volver al mazo ♡
+    </button>
+  </div>
+</div>
+
 <script>
 const cards = [
-  {name:"Ahimsa", file:"carta-02.jpg"},
-  {name:"Satya", file:"carta-03.jpg"},
-  {name:"Asteya", file:"carta-04.jpg"},
-  {name:"Brahmacharya", file:"carta-05.jpg"},
-  {name:"Aparigraha", file:"carta-06.jpg"},
-  {name:"Saucha", file:"carta-07.jpg"},
-  {name:"Santosha", file:"carta-08.jpg"},
-  {name:"Tapas", file:"carta-09.jpg"},
-  {name:"Svadhyaya", file:"carta-10.jpg"},
-  {name:"Ishvara Pranidhana", file:"carta-11.jpg"}
+  "carta-02.jpg",
+  "carta-03.jpg",
+  "carta-04.jpg",
+  "carta-05.jpg",
+  "carta-06.jpg",
+  "carta-07.jpg",
+  "carta-08.jpg",
+  "carta-09.jpg",
+  "carta-10.jpg",
+  "carta-11.jpg"
 ];
 
-const backImage = "carta-01.jpg";
-const deck = document.getElementById("deck");
+const fan = document.getElementById("fan");
 const message = document.getElementById("message");
+const modal = document.getElementById("modal");
+const revealed = document.getElementById("revealed");
 
 let order = [...cards];
-let selected = null;
 
 function shuffleArray(array) {
   const result = [...array];
+
   for (let i = result.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [result[i], result[j]] = [result[j], result[i]];
   }
+
   return result;
 }
 
-function renderDeck() {
-  deck.innerHTML = "";
+function renderFan() {
+  fan.innerHTML = "";
 
-  order.forEach((card, index) => {
+  const mobile = window.innerWidth <= 600;
+  const spacing = mobile ? 25 : 43;
+  const angleStep = mobile ? 8 : 7;
+
+  order.forEach((file, index) => {
+    const center = (order.length - 1) / 2;
+    const position = index - center;
+
     const button = document.createElement("button");
     button.className = "card";
     button.type = "button";
-    button.setAttribute("aria-label", "Elegir carta " + (index + 1));
 
-    button.innerHTML = `
-      <span class="card-inner">
-        <span class="card-face card-back">
-          <img src="${backImage}" alt="Dorso del oráculo LÎLÂ">
-        </span>
-        <span class="card-face card-front">
-          <img src="${card.file}" alt="${card.name}">
-        </span>
-      </span>
-    `;
+    button.style.setProperty("--x", `${position * spacing}px`);
+    button.style.setProperty("--angle", `${position * angleStep}deg`);
+    button.style.zIndex = index + 1;
 
-    button.addEventListener("click", () => {
-      if (button.classList.contains("flipped")) {
-        button.classList.remove("flipped");
-        button.classList.remove("used");
-        selected = null;
-        message.textContent = "Elegí una de las diez cartas ♡";
-        return;
-      }
+    button.setAttribute("aria-label", "Elegir una carta");
 
-      if (selected) return;
+    const img = document.createElement("img");
+    img.src = "carta-01.jpg";
+    img.alt = "Dorso del oráculo LÎLÂ";
 
-      button.classList.add("flipped");
-      selected = button;
-      message.textContent = "Tu enseñanza de hoy: " + card.name + " ♡";
-    });
+    button.appendChild(img);
 
-    deck.appendChild(button);
+    button.addEventListener("click", () => openCard(file));
+
+    fan.appendChild(button);
   });
 }
 
+function openCard(file) {
+  revealed.src = file;
+  modal.classList.add("open");
+  message.textContent = "Una enseñanza para explorar hoy ♡";
+}
+
+function closeCard() {
+  modal.classList.remove("open");
+  revealed.src = "";
+}
+
 document.getElementById("shuffle").addEventListener("click", () => {
-  selected = null;
   order = shuffleArray(cards);
-  renderDeck();
-  message.textContent = "Las cartas están mezcladas. Elegí la tuya ♡";
+  renderFan();
+  message.textContent = "El mazo está mezclado. Elegí tu carta ♡";
 });
 
-document.getElementById("reset").addEventListener("click", () => {
-  selected = null;
-  order = shuffleArray(cards);
-  renderDeck();
-  message.textContent = "Empezamos de nuevo. Elegí una carta ♡";
+document.getElementById("close").addEventListener("click", closeCard);
+document.getElementById("chooseAgain").addEventListener("click", closeCard);
+
+modal.addEventListener("click", (event) => {
+  if (event.target === modal) closeCard();
 });
 
-renderDeck();
+window.addEventListener("resize", renderFan);
+
+renderFan();
 </script>
+
 </body>
 </html>
