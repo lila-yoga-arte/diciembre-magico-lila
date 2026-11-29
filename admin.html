@@ -215,7 +215,9 @@
       margin: 22px auto;
       width: 55%;
     }
+
     #previewMedia { margin-top: 20px; }
+
     #previewMedia img, #previewMedia video {
       display: block;
       max-width: 100%;
@@ -223,13 +225,43 @@
       margin: 15px auto;
       border-radius: 12px;
     }
+
     #previewMedia audio { width: 100%; margin: 15px 0; }
-    #previewMedia a {
-      display: inline-block;
+
+    #previewMedia .surprise-prompt {
+      margin: 24px 0 10px;
       color: #ece12a;
-      text-decoration: underline;
-      overflow-wrap: anywhere;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+      line-height: 1.6;
     }
+
+    #previewMedia .surprise-button {
+      display: block;
+      width: fit-content;
+      max-width: 100%;
+      margin: 0 auto 12px;
+      padding: 14px 28px;
+      border-radius: 30px;
+      color: #70466f;
+      background: #ece12a;
+      border: 1px solid #e4b121;
+      text-decoration: none;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: .5px;
+      text-align: center;
+      overflow-wrap: anywhere;
+      transition: transform .2s, background .2s;
+    }
+
+    #previewMedia .surprise-button:hover {
+      transform: translateY(-2px);
+      background: #e4b121;
+    }
+
     .preview-hint {
       margin-top: 22px;
       padding-top: 12px;
@@ -238,6 +270,7 @@
       font-size: 11px;
       text-align: center;
     }
+
     .preview-content .close-preview {
       display: block;
       margin-left: auto;
@@ -248,6 +281,7 @@
       cursor: pointer;
       padding: 0 6px;
     }
+
     .preview-button {
       background: white;
       color: #49364c;
@@ -341,10 +375,7 @@
         </select>
 
         <label for="mediaFile">Subir un archivo desde tu computadora</label>
-        <input
-          id="mediaFile"
-          type="file"
-        >
+        <input id="mediaFile" type="file">
 
         <p class="help">
           Podés subir imágenes, videos, audios o PDF. Tamaño máximo: 50 MB.
@@ -584,12 +615,19 @@
       element.src = url;
       element.controls = true;
     } else {
+      const prompt = document.createElement("p");
+      prompt.className = "surprise-prompt";
+      prompt.textContent = "♡ ¡Hacé clic acá y descubrí tu sorpresa!";
+      previewMedia.appendChild(prompt);
+
       element = document.createElement("a");
       element.href = url;
       element.target = "_blank";
       element.rel = "noopener noreferrer";
-      element.textContent = type === "pdf" ? "Abrir PDF ♡" : "Abrir recurso ♡";
+      element.className = "surprise-button";
+      element.textContent = "♡ DESCUBRIR ↗";
     }
+
     previewMedia.appendChild(element);
   }
 
@@ -639,9 +677,9 @@
       }
     } catch (error) {
       console.error("Error al preparar la vista previa:", error);
-      const message = document.createElement("p");
-      message.textContent = "No pudimos cargar el archivo para la vista previa. Revisá que esté guardado y volvé a intentarlo. ♡";
-      previewMedia.appendChild(message);
+      const errorMessage = document.createElement("p");
+      errorMessage.textContent = "No pudimos cargar el archivo para la vista previa. Revisá que esté guardado y volvé a intentarlo. ♡";
+      previewMedia.appendChild(errorMessage);
     }
   }
 
