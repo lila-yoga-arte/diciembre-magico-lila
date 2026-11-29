@@ -325,11 +325,38 @@
       margin: 15px 0;
     }
 
-    #modal-media a {
-      display: inline-block;
+    #modal-media .surprise-prompt {
+      margin: 24px 0 10px;
       color: var(--amarillo);
-      text-decoration: underline;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    #modal-media .surprise-button {
+      display: block;
+      width: fit-content;
+      max-width: 100%;
+      margin: 0 auto 12px;
+      padding: 14px 28px;
+      border-radius: 30px;
+      color: #70466f;
+      background: var(--amarillo);
+      border: 1px solid var(--dorado);
+      text-decoration: none;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: .5px;
+      text-align: center;
       overflow-wrap: anywhere;
+      transition: transform .2s, background .2s;
+    }
+
+    #modal-media .surprise-button:hover {
+      transform: translateY(-2px);
+      background: var(--dorado);
     }
 
     .close {
@@ -613,16 +640,17 @@
       }
 
       else {
+        const prompt = document.createElement("p");
+        prompt.className = "surprise-prompt";
+        prompt.textContent = "♡ ¡Hacé clic acá y descubrí tu sorpresa!";
+        modalMedia.appendChild(prompt);
+
         element = document.createElement("a");
         element.href = url.href;
         element.target = "_blank";
         element.rel = "noopener noreferrer";
-
-        if (record.tipo_contenido === "pdf") {
-          element.textContent = "Abrir PDF ♡";
-        } else {
-          element.textContent = "Abrir recurso ♡";
-        }
+        element.className = "surprise-button";
+        element.textContent = "♡ DESCUBRIR ↗";
       }
 
       modalMedia.appendChild(element);
