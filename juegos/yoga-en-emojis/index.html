@@ -4,87 +4,79 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Yoga en emojis · LÎLÂ</title>
+<title>Yoga en emojis ♡</title>
+
 <style>
-:root {
-  --lila: #9f6aa3;
-  --rojo: #c64e3f;
-  --dorado: #e4b121;
-  --amarillo: #ece12a;
-  --blanco: #ffffff;
-  --texto: #49384b;
+* {
+  box-sizing: border-box;
 }
-* { box-sizing: border-box; }
+
 body {
   margin: 0;
-  min-height: 100vh;
-  padding: 30px 16px 45px;
-  background:
-    radial-gradient(circle at top left, #c5a0c8 0, transparent 35%),
-    linear-gradient(145deg, #9f6aa3, #80558d);
-  color: var(--texto);
+  padding: 28px 16px 40px;
+  background: #9f6aa3;
+  color: #ffffff;
   font-family: Arial, sans-serif;
-}
-main { max-width: 900px; margin: 0 auto; }
-header {
   text-align: center;
-  color: white;
-  padding: 12px 10px 28px;
 }
-header .symbol { font-size: 35px; margin-bottom: 8px; }
+
+.contenedor {
+  max-width: 850px;
+  margin: 0 auto;
+}
+
 h1 {
   font-family: Georgia, serif;
-  font-size: clamp(32px, 7vw, 48px);
-  font-weight: normal;
-  margin: 0 0 10px;
+  font-size: 34px;
+  margin: 8px 0 14px;
+  color: #ece12a;
 }
-header p {
-  font-size: 16px;
-  line-height: 1.6;
-  margin: 0 auto;
-  max-width: 540px;
-}
+
 .intro {
-  background: rgba(255,255,255,.95);
-  border-radius: 20px;
-  padding: 20px;
-  text-align: center;
-  line-height: 1.6;
-  margin-bottom: 24px;
-  box-shadow: 0 8px 24px rgba(40,20,50,.13);
+  max-width: 620px;
+  margin: 0 auto 12px;
+  font-size: 16px;
+  line-height: 1.7;
 }
-.intro strong { color: var(--rojo); }
-.instructions {
-  color: white;
-  text-align: center;
-  margin: 0 0 18px;
+
+.indicacion {
+  margin: 20px 0 26px;
+  color: #ece12a;
+  font-weight: bold;
   font-size: 15px;
 }
-.cards {
+
+.tarjetas {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
 }
-.card {
-  min-height: 190px;
-  perspective: 1000px;
-  border: 0;
-  background: transparent;
+
+.tarjeta {
+  height: 220px;
+  width: 100%;
   padding: 0;
+  border: none;
+  background: transparent;
   cursor: pointer;
-  font: inherit;
-  color: inherit;
+  perspective: 1000px;
   -webkit-tap-highlight-color: transparent;
 }
-.card-inner {
+
+.interior {
   position: relative;
   width: 100%;
-  height: 190px;
+  height: 100%;
+  transition: transform 0.6s;
   transform-style: preserve-3d;
-  transition: transform .55s ease;
 }
-.card.flipped .card-inner { transform: rotateY(180deg); }
-.face {
+
+.tarjeta.volteada .interior {
+  transform: rotateY(180deg);
+}
+
+.frente,
+.dorso {
   position: absolute;
   inset: 0;
   border-radius: 18px;
@@ -95,292 +87,252 @@ header p {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  text-align: center;
-  box-shadow: 0 7px 18px rgba(40,20,50,.18);
+  box-shadow: 0 5px 12px rgba(0,0,0,0.16);
 }
-.front {
-  background: var(--blanco);
-  border: 3px solid var(--dorado);
+
+.frente {
+  background: #ffffff;
+  color: #9f6aa3;
+  border: 3px solid #e4b121;
 }
-.back {
-  background: #fff9df;
-  border: 3px solid var(--rojo);
+
+.dorso {
+  background: #c64e3f;
+  color: #ffffff;
   transform: rotateY(180deg);
+  border: 3px solid #ece12a;
 }
-.number {
+
+.numero {
   position: absolute;
-  top: 10px;
-  left: 13px;
-  color: var(--lila);
+  top: 12px;
+  left: 14px;
   font-size: 13px;
   font-weight: bold;
+  color: #c64e3f;
 }
+
 .emojis {
-  font-size: clamp(35px, 8vw, 48px);
-  line-height: 1.3;
+  font-size: 38px;
+  line-height: 1.5;
   margin: 10px 0;
 }
-.tap { color: #806486; font-size: 12px; margin-top: 8px; }
-.answer {
-  color: var(--rojo);
-  font-family: Georgia, serif;
-  font-size: clamp(18px, 4vw, 23px);
-  font-weight: bold;
-  margin: 5px 0 9px;
+
+.tocar {
+  font-size: 12px;
+  margin-top: 8px;
+  color: #9f6aa3;
 }
-.description {
+
+.respuesta-numero {
   font-size: 13px;
-  line-height: 1.45;
-  max-width: 260px;
+  margin-bottom: 10px;
+  color: #ece12a;
+  font-weight: bold;
 }
-.actions {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin: 24px 0;
+
+.respuesta-titulo {
+  font-family: Georgia, serif;
+  font-size: 21px;
+  font-weight: bold;
+  margin-bottom: 10px;
 }
-.actions button {
-  border: 0;
-  border-radius: 30px;
-  padding: 12px 20px;
-  background: var(--amarillo);
-  color: #49384b;
+
+.respuesta-texto {
   font-size: 14px;
+  line-height: 1.5;
+}
+
+.volver {
+  margin-top: 12px;
+  font-size: 12px;
+  color: #ece12a;
+}
+
+.reiniciar {
+  margin-top: 28px;
+  padding: 13px 24px;
+  border: 2px solid #ece12a;
+  border-radius: 30px;
+  background: transparent;
+  color: #ffffff;
+  font-size: 15px;
   font-weight: bold;
   cursor: pointer;
 }
-.actions button:active { transform: scale(.97); }
-footer {
-  color: white;
-  text-align: center;
-  font-size: 14px;
-  line-height: 1.7;
-  padding-top: 12px;
+
+.reiniciar:hover {
+  background: #ece12a;
+  color: #9f6aa3;
 }
-footer strong { color: var(--amarillo); }
-@media (min-width: 650px) {
-  .cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
+
+@media (max-width: 600px) {
+  body {
+    padding: 24px 12px 35px;
   }
-}
-@media (max-width: 360px) {
-  .cards { gap: 9px; }
-  .card, .card-inner { min-height: 170px; height: 170px; }
-  .face { padding: 10px; }
+
+  h1 {
+    font-size: 29px;
+  }
+
+  .tarjetas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .tarjeta {
+    height: 205px;
+  }
+
+  .frente,
+  .dorso {
+    padding: 12px;
+    border-radius: 15px;
+  }
+
+  .emojis {
+    font-size: 31px;
+  }
+
+  .respuesta-titulo {
+    font-size: 18px;
+  }
+
+  .respuesta-texto {
+    font-size: 12px;
+  }
 }
 </style>
 </head>
+
 <body>
-<main>
+<main class="contenedor">
 
-<header>
-  <div class="symbol">🪷 ♡ 🕉️</div>
-  <h1>Yoga en emojis</h1>
-  <p>Un pequeño desafío para poner a prueba nuestro ingenio yogui.</p>
-</header>
+<h1>Yoga en emojis ♡</h1>
 
-<section class="intro">
-  ¿Se animan a descubrir qué se esconde detrás de estos emojis?
-  <br>
-  Hay posturas, prácticas, deidades y algunas enseñanzas del yoga.
-  <br><br>
-  <strong>¡Tocá cada tarjeta y descubrí la respuesta!</strong>
-</section>
+<p class="intro">
+Un pequeño desafío para poner a prueba nuestro ingenio yogui.
+<br><br>
+¿Se animan a descubrir qué se esconde detrás de estos emojis?
+Hay posturas, prácticas, deidades y algunas enseñanzas del yoga.
+</p>
 
-<p class="instructions">♡ Antes de dar vuelta cada tarjeta, ¡intentá adivinar!</p>
+<p class="indicacion">
+♡ Antes de dar vuelta cada tarjeta, ¡intentá adivinar!
+</p>
 
-<section class="cards" id="cards">
+<section class="tarjetas" id="tarjetas"></section>
 
-<button class="card" type="button" aria-label="Acertijo 1">
-<span class="card-inner">
-<span class="face front">
-<span class="number">01</span>
-<span class="emojis">🐍 ⬆️</span>
-<span class="tap">Tocá para descubrir ♡</span>
-</span>
-<span class="face back">
-<span class="number">01</span>
-<span class="answer">Bhujangasana</span>
-<span class="description">Postura de la cobra.</span>
-<span class="tap">Tocá para volver</span>
-</span>
-</span>
+<button class="reiniciar" id="reiniciar" type="button">
+Volver a empezar ♡
 </button>
-
-<button class="card" type="button" aria-label="Acertijo 2">
-<span class="card-inner">
-<span class="face front">
-<span class="number">02</span>
-<span class="emojis">🌳 🧍‍♀️</span>
-<span class="tap">Tocá para descubrir ♡</span>
-</span>
-<span class="face back">
-<span class="number">02</span>
-<span class="answer">Vrksasana</span>
-<span class="description">Postura del árbol.</span>
-<span class="tap">Tocá para volver</span>
-</span>
-</span>
-</button>
-
-<button class="card" type="button" aria-label="Acertijo 3">
-<span class="card-inner">
-<span class="face front">
-<span class="number">03</span>
-<span class="emojis">🦚 🎶</span>
-<span class="tap">Tocá para descubrir ♡</span>
-</span>
-<span class="face back">
-<span class="number">03</span>
-<span class="answer">Krishna</span>
-<span class="description">Deidad representada frecuentemente con una flauta y una pluma de pavo real.</span>
-<span class="tap">Tocá para volver</span>
-</span>
-</span>
-</button>
-
-<button class="card" type="button" aria-label="Acertijo 4">
-<span class="card-inner">
-<span class="face front">
-<span class="number">04</span>
-<span class="emojis">☀️ 🙏 🔄</span>
-<span class="tap">Tocá para descubrir ♡</span>
-</span>
-<span class="face back">
-<span class="number">04</span>
-<span class="answer">Surya Namaskar</span>
-<span class="description">Saludo al Sol.</span>
-<span class="tap">Tocá para volver</span>
-</span>
-</span>
-</button>
-
-<button class="card" type="button" aria-label="Acertijo 5">
-<span class="card-inner">
-<span class="face front">
-<span class="number">05</span>
-<span class="emojis">🌬️ 👃 🧘‍♀️</span>
-<span class="tap">Tocá para descubrir ♡</span>
-</span>
-<span class="face back">
-<span class="number">05</span>
-<span class="answer">Pranayama</span>
-<span class="description">Prácticas y técnicas de respiración y regulación de la energía vital.</span>
-<span class="tap">Tocá para volver</span>
-</span>
-</span>
-</button>
-
-<button class="card" type="button" aria-label="Acertijo 6">
-<span class="card-inner">
-<span class="face front">
-<span class="number">06</span>
-<span class="emojis">❤️ 🕊️</span>
-<span class="tap">Tocá para descubrir ♡</span>
-</span>
-<span class="face back">
-<span class="number">06</span>
-<span class="answer">Ahimsa</span>
-<span class="description">No violencia. Una invitación a cultivar el respeto y el cuidado.</span>
-<span class="tap">Tocá para volver</span>
-</span>
-</span>
-</button>
-
-<button class="card" type="button" aria-label="Acertijo 7">
-<span class="card-inner">
-<span class="face front">
-<span class="number">07</span>
-<span class="emojis">🧘‍♀️ 🕯️</span>
-<span class="tap">Tocá para descubrir ♡</span>
-</span>
-<span class="face back">
-<span class="number">07</span>
-<span class="answer">Dhyana</span>
-<span class="description">Meditación.</span>
-<span class="tap">Tocá para volver</span>
-</span>
-</span>
-</button>
-
-<button class="card" type="button" aria-label="Acertijo 8">
-<span class="card-inner">
-<span class="face front">
-<span class="number">08</span>
-<span class="emojis">⚔️ 🧍‍♀️</span>
-<span class="tap">Tocá para descubrir ♡</span>
-</span>
-<span class="face back">
-<span class="number">08</span>
-<span class="answer">Virabhadrasana</span>
-<span class="description">Postura del guerrero.</span>
-<span class="tap">Tocá para volver</span>
-</span>
-</span>
-</button>
-
-<button class="card" type="button" aria-label="Acertijo 9">
-<span class="card-inner">
-<span class="face front">
-<span class="number">09</span>
-<span class="emojis">🕉️ 🎶</span>
-<span class="tap">Tocá para descubrir ♡</span>
-</span>
-<span class="face back">
-<span class="number">09</span>
-<span class="answer">Mantra</span>
-<span class="description">Sonido, palabra o frase que se repite con intención.</span>
-<span class="tap">Tocá para volver</span>
-</span>
-</span>
-</button>
-
-<button class="card" type="button" aria-label="Acertijo 10">
-<span class="card-inner">
-<span class="face front">
-<span class="number">10</span>
-<span class="emojis">🌙 🧘‍♀️ ⭐</span>
-<span class="tap">Tocá para descubrir ♡</span>
-</span>
-<span class="face back">
-<span class="number">10</span>
-<span class="answer">Chandra Namaskar</span>
-<span class="description">Saludo a la Luna. Existen distintas versiones de esta secuencia.</span>
-<span class="tap">Tocá para volver</span>
-</span>
-</span>
-</button>
-
-</section>
-
-<div class="actions">
-<button type="button" id="reset">Volver a empezar ♡</button>
-</div>
-
-<footer>
-¡Ojalá hayas descubierto muchas! ♡
-<br>
-<strong>LÎLÂ · Yoga & Arte</strong>
-<br>
-La vida como un juego divino
-</footer>
 
 </main>
 
 <script>
-const cards = document.querySelectorAll(".card");
+const preguntas = [
+  {
+    emoji: "🐍 ⬆️",
+    titulo: "Bhujangasana",
+    texto: "Postura de la cobra."
+  },
+  {
+    emoji: "🌳 🧍‍♀️",
+    titulo: "Vrksasana",
+    texto: "Postura del árbol."
+  },
+  {
+    emoji: "🦚 🎶",
+    titulo: "Krishna",
+    texto: "Deidad representada frecuentemente con una flauta y una pluma de pavo real."
+  },
+  {
+    emoji: "☀️ 🙏 🔄",
+    titulo: "Surya Namaskar",
+    texto: "Saludo al Sol."
+  },
+  {
+    emoji: "🌬️ 👃 🧘‍♀️",
+    titulo: "Pranayama",
+    texto: "Prácticas y técnicas de respiración y regulación de la energía vital."
+  },
+  {
+    emoji: "❤️ 🕊️",
+    titulo: "Ahimsa",
+    texto: "No violencia. Una invitación a cultivar el respeto y el cuidado."
+  },
+  {
+    emoji: "🧘‍♀️ 🕯️",
+    titulo: "Dhyana",
+    texto: "Meditación."
+  },
+  {
+    emoji: "⚔️ 🧍‍♀️",
+    titulo: "Virabhadrasana",
+    texto: "Postura del guerrero."
+  },
+  {
+    emoji: "🕉️ 🎶",
+    titulo: "Mantra",
+    texto: "Sonido, palabra o frase que se repite con intención."
+  },
+  {
+    emoji: "🌙 🧘‍♀️ ⭐",
+    titulo: "Chandra Namaskar",
+    texto: "Saludo a la Luna. Existen distintas secuencias para practicarlo."
+  }
+];
 
-cards.forEach(card => {
-  card.addEventListener("click", () => {
-    card.classList.toggle("flipped");
+const contenedor = document.getElementById("tarjetas");
+
+function crearTarjetas() {
+  contenedor.innerHTML = "";
+
+  preguntas.forEach((pregunta, indice) => {
+    const tarjeta = document.createElement("button");
+    tarjeta.type = "button";
+    tarjeta.className = "tarjeta";
+    tarjeta.setAttribute("aria-label", "Tarjeta " + (indice + 1));
+    tarjeta.setAttribute("aria-pressed", "false");
+
+    tarjeta.innerHTML = `
+      <span class="interior">
+        <span class="frente">
+          <span class="numero">${String(indice + 1).padStart(2, "0")}</span>
+          <span class="emojis">${pregunta.emoji}</span>
+          <span class="tocar">Tocá para descubrir ♡</span>
+        </span>
+
+        <span class="dorso">
+          <span class="respuesta-numero">${String(indice + 1).padStart(2, "0")}</span>
+          <span class="respuesta-titulo">${pregunta.titulo}</span>
+          <span class="respuesta-texto">${pregunta.texto}</span>
+          <span class="volver">Tocá para volver</span>
+        </span>
+      </span>
+    `;
+
+    tarjeta.addEventListener("click", () => {
+      tarjeta.classList.toggle("volteada");
+      tarjeta.setAttribute(
+        "aria-pressed",
+        tarjeta.classList.contains("volteada") ? "true" : "false"
+      );
+    });
+
+    contenedor.appendChild(tarjeta);
+  });
+}
+
+document.getElementById("reiniciar").addEventListener("click", () => {
+  document.querySelectorAll(".tarjeta").forEach(tarjeta => {
+    tarjeta.classList.remove("volteada");
+    tarjeta.setAttribute("aria-pressed", "false");
   });
 });
 
-document.getElementById("reset").addEventListener("click", () => {
-  cards.forEach(card => card.classList.remove("flipped"));
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
+crearTarjetas();
 </script>
+
 </body>
 </html>
