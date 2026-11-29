@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oráculo de Yamas y Niyamas · LÎLÂ</title>
+
+<style>
+:root {
+  --lila: #9f6aa3;
+  --amarillo: #ece12a;
+  --dorado: #e4b121;
+  --terracota: #c64e3f;
+  --blanco: #ffffff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Poppins, Arial, sans-serif;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at top, #b98abe 0%, transparent 55%),
+    linear-gradient(145deg, #704779, #9f6aa3 55%, #754a80);
+}
+
+.page {
+  width: min(1100px, 94%);
+  margin: auto;
+  padding: 36px 0 55px;
+  text-align: center;
+}
+
+h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(30px, 5vw, 48px);
+  font-weight: normal;
+  color: var(--amarillo);
+  margin: 10px 0;
+}
+
+.subtitle {
+  color: #fff4c9;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.intro {
+  max-width: 760px;
+  margin: 28px auto;
+  padding: 24px;
+  border: 1px solid rgba(236,225,42,.55);
+  border-radius: 18px;
+  background: rgba(60,30,70,.22);
+  line-height: 1.8;
+  font-size: 15px;
+}
+
+.intro strong { color: var(--amarillo); }
+
+.instruction {
+  color: #fff5c8;
+  margin: 28px 0 20px;
+  font-size: 16px;
+}
+
+.deck {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+  max-width: 900px;
+  margin: 28px auto;
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1241 / 1755;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  perspective: 1000px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card-inner {
+  position: absolute;
+  inset: 0;
+  transition: transform .75s cubic-bezier(.2,.7,.2,1);
+  transform-style: preserve-3d;
+}
+
+.card.flipped .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 9px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 7px 18px rgba(30,10,40,.35);
+  border: 2px solid rgba(236,225,42,.7);
+}
+
+.card-face img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.card-front {
+  transform: rotateY(180deg);
+}
+
+.card:hover:not(.flipped) .card-face {
+  box-shadow: 0 0 18px rgba(236,225,42,.55);
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--amarillo);
+  outline-offset: 5px;
+  border-radius: 9px;
+}
+
+.card.used:not(.flipped) {
+  opacity: .65;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 28px 0;
+}
+
+button.action {
+  border: 0;
+  border-radius: 30px;
+  padding: 13px 25px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--amarillo);
+  color: #56345e;
+  transition: transform .2s, opacity .2s;
+}
+
+button.action:hover {
+  transform: translateY(-2px);
+}
+
+button.action.secondary {
+  color: white;
+  background: transparent;
+  border: 1px solid var(--amarillo);
+}
+
+.message {
+  min-height: 30px;
+  color: #fff4c9;
+  font-size: 14px;
+  margin: 12px 0;
+}
+
+.footer {
+  margin-top: 42px;
+  font-family: Georgia, serif;
+  color: #f5e4b8;
+  font-size: 17px;
+}
+
+@media (max-width: 700px) {
+  .deck {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .page { padding-top: 25px; }
+  .intro { padding: 18px; font-size: 14px; }
+}
+
+@media (max-width: 380px) {
+  .deck { gap: 9px; }
+}
+</style>
+</head>
+
+<body>
+<main class="page">
+
+  <div class="subtitle">LÎLÂ · Yoga & Arte</div>
+
+  <h1>Oráculo de Yamas y Niyamas</h1>
+
+  <p>Diez enseñanzas para observarnos y explorar nuestra vida cotidiana ♡</p>
+
+  <section class="intro">
+    <strong>Una pequeña aproximación a los Yamas y Niyamas ♡</strong>
+    <p>
+      Los Yamas y Niyamas forman parte de las enseñanzas tradicionales
+      del yoga. Son principios éticos que nos invitan a reflexionar sobre
+      nuestra forma de vivir, de relacionarnos con las demás personas
+      y con nosotras mismas.
+    </p>
+    <p>
+      Lo que van a encontrar en estas cartas es apenas un pequeño
+      acercamiento a estas enseñanzas. Cada principio tiene una profundidad
+      mucho mayor y una historia dentro de la filosofía del yoga.
+      Las explicaciones y los ejemplos que les propongo son una forma
+      de llevar algunas de estas ideas a nuestra vida cotidiana.
+    </p>
+    <p>
+      No significa que estos principios tengan exactamente el mismo
+      significado que les damos hoy, ni que podamos resumirlos en una
+      frase o un ejercicio. Pero sí podemos acercarnos a ellos,
+      conocerlos y permitir que nos despierten nuevas preguntas.
+    </p>
+    <p>
+      A veces, una enseñanza que tiene miles de años puede ayudarnos
+      a mirar de otra manera algo que nos pasa hoy.
+    </p>
+    <p>
+      La propuesta es esa: observarnos, hacernos preguntas y descubrir
+      cómo podemos llevar un poquito más de conciencia a nuestras
+      acciones cotidianas.
+    </p>
+    <strong>¡Ahora sí, vamos a jugar! ♡</strong>
+  </section>
+
+  <p class="instruction">
+    Elegí una carta que te llame la atención y descubrí qué enseñanza
+    tiene para compartir con vos hoy.
+  </p>
+
+  <div class="deck" id="deck"></div>
+
+  <div class="message" id="message" aria-live="polite">
+    Elegí una de las diez cartas ♡
+  </div>
+
+  <div class="actions">
+    <button class="action" id="shuffle">Mezclar las cartas ↻</button>
+    <button class="action secondary" id="reset">Volver a empezar</button>
+  </div>
+
+  <div class="footer">
+    La vida como un juego divino ♡<br>
+    <small>LÎLÂ · Yoga & Arte</small>
+  </div>
+
+</main>
+
+<script>
+const cards = [
+  {name:"Ahimsa", file:"carta-02.jpg"},
+  {name:"Satya", file:"carta-03.jpg"},
+  {name:"Asteya", file:"carta-04.jpg"},
+  {name:"Brahmacharya", file:"carta-05.jpg"},
+  {name:"Aparigraha", file:"carta-06.jpg"},
+  {name:"Saucha", file:"carta-07.jpg"},
+  {name:"Santosha", file:"carta-08.jpg"},
+  {name:"Tapas", file:"carta-09.jpg"},
+  {name:"Svadhyaya", file:"carta-10.jpg"},
+  {name:"Ishvara Pranidhana", file:"carta-11.jpg"}
+];
+
+const backImage = "carta-01.jpg";
+const deck = document.getElementById("deck");
+const message = document.getElementById("message");
+
+let order = [...cards];
+let selected = null;
+
+function shuffleArray(array) {
+  const result = [...array];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function renderDeck() {
+  deck.innerHTML = "";
+
+  order.forEach((card, index) => {
+    const button = document.createElement("button");
+    button.className = "card";
+    button.type = "button";
+    button.setAttribute("aria-label", "Elegir carta " + (index + 1));
+
+    button.innerHTML = `
+      <span class="card-inner">
+        <span class="card-face card-back">
+          <img src="${backImage}" alt="Dorso del oráculo LÎLÂ">
+        </span>
+        <span class="card-face card-front">
+          <img src="${card.file}" alt="${card.name}">
+        </span>
+      </span>
+    `;
+
+    button.addEventListener("click", () => {
+      if (button.classList.contains("flipped")) {
+        button.classList.remove("flipped");
+        button.classList.remove("used");
+        selected = null;
+        message.textContent = "Elegí una de las diez cartas ♡";
+        return;
+      }
+
+      if (selected) return;
+
+      button.classList.add("flipped");
+      selected = button;
+      message.textContent = "Tu enseñanza de hoy: " + card.name + " ♡";
+    });
+
+    deck.appendChild(button);
+  });
+}
+
+document.getElementById("shuffle").addEventListener("click", () => {
+  selected = null;
+  order = shuffleArray(cards);
+  renderDeck();
+  message.textContent = "Las cartas están mezcladas. Elegí la tuya ♡";
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+  selected = null;
+  order = shuffleArray(cards);
+  renderDeck();
+  message.textContent = "Empezamos de nuevo. Elegí una carta ♡";
+});
+
+renderDeck();
+</script>
+</body>
+</html>
