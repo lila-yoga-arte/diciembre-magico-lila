@@ -3,7 +3,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yoga en emojis ♡</title>
 
 <style>
@@ -13,37 +13,36 @@
 
 body {
   margin: 0;
-  padding: 28px 16px 40px;
+  padding: 30px 16px 45px;
   background: #9f6aa3;
-  color: #ffffff;
+  color: white;
   font-family: Arial, sans-serif;
   text-align: center;
 }
 
 .contenedor {
   max-width: 850px;
-  margin: 0 auto;
+  margin: auto;
 }
 
 h1 {
+  color: #ece12a;
   font-family: Georgia, serif;
   font-size: 34px;
-  margin: 8px 0 14px;
-  color: #ece12a;
+  margin: 8px 0 16px;
 }
 
 .intro {
   max-width: 620px;
-  margin: 0 auto 12px;
+  margin: 0 auto;
   font-size: 16px;
   line-height: 1.7;
 }
 
 .indicacion {
-  margin: 20px 0 26px;
+  margin: 24px 0;
   color: #ece12a;
   font-weight: bold;
-  font-size: 15px;
 }
 
 .tarjetas {
@@ -53,54 +52,27 @@ h1 {
 }
 
 .tarjeta {
-  height: 220px;
-  width: 100%;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  perspective: 1000px;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.interior {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transition: transform 0.6s;
-  transform-style: preserve-3d;
-}
-
-.tarjeta.volteada .interior {
-  transform: rotateY(180deg);
-}
-
-.frente,
-.dorso {
-  position: absolute;
-  inset: 0;
+  min-height: 220px;
+  border: 3px solid #e4b121;
   border-radius: 18px;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
+  background: #ffffff;
+  color: #9f6aa3;
+  padding: 18px 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 16px;
-  box-shadow: 0 5px 12px rgba(0,0,0,0.16);
+  position: relative;
+  cursor: pointer;
+  box-shadow: 0 5px 12px rgba(0,0,0,0.15);
+  font-family: Arial, sans-serif;
+  text-align: center;
+  transition: background 0.2s;
 }
 
-.frente {
-  background: #ffffff;
-  color: #9f6aa3;
-  border: 3px solid #e4b121;
-}
-
-.dorso {
-  background: #c64e3f;
-  color: #ffffff;
-  transform: rotateY(180deg);
-  border: 3px solid #ece12a;
+.tarjeta:focus-visible {
+  outline: 4px solid #ece12a;
+  outline-offset: 4px;
 }
 
 .numero {
@@ -115,27 +87,45 @@ h1 {
 .emojis {
   font-size: 38px;
   line-height: 1.5;
-  margin: 10px 0;
+  margin: 12px 0;
 }
 
 .tocar {
   font-size: 12px;
-  margin-top: 8px;
-  color: #9f6aa3;
+  margin-top: 10px;
 }
 
-.respuesta-numero {
-  font-size: 13px;
-  margin-bottom: 10px;
+.respuesta {
+  display: none;
+}
+
+.tarjeta.abierta {
+  background: #c64e3f;
+  color: #ffffff;
+  border-color: #ece12a;
+}
+
+.tarjeta.abierta .numero {
   color: #ece12a;
-  font-weight: bold;
+}
+
+.tarjeta.abierta .emojis,
+.tarjeta.abierta .tocar {
+  display: none;
+}
+
+.tarjeta.abierta .respuesta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
 .respuesta-titulo {
   font-family: Georgia, serif;
   font-size: 21px;
   font-weight: bold;
-  margin-bottom: 10px;
+  margin: 12px 0;
 }
 
 .respuesta-texto {
@@ -144,18 +134,18 @@ h1 {
 }
 
 .volver {
-  margin-top: 12px;
-  font-size: 12px;
+  margin-top: 14px;
   color: #ece12a;
+  font-size: 12px;
 }
 
 .reiniciar {
-  margin-top: 28px;
-  padding: 13px 24px;
+  margin-top: 30px;
+  padding: 13px 25px;
   border: 2px solid #ece12a;
   border-radius: 30px;
   background: transparent;
-  color: #ffffff;
+  color: white;
   font-size: 15px;
   font-weight: bold;
   cursor: pointer;
@@ -181,13 +171,8 @@ h1 {
   }
 
   .tarjeta {
-    height: 205px;
-  }
-
-  .frente,
-  .dorso {
-    padding: 12px;
-    border-radius: 15px;
+    min-height: 205px;
+    padding: 14px 10px;
   }
 
   .emojis {
@@ -206,6 +191,7 @@ h1 {
 </head>
 
 <body>
+
 <main class="contenedor">
 
 <h1>Yoga en emojis ♡</h1>
@@ -231,107 +217,51 @@ Volver a empezar ♡
 
 <script>
 const preguntas = [
-  {
-    emoji: "🐍 ⬆️",
-    titulo: "Bhujangasana",
-    texto: "Postura de la cobra."
-  },
-  {
-    emoji: "🌳 🧍‍♀️",
-    titulo: "Vrksasana",
-    texto: "Postura del árbol."
-  },
-  {
-    emoji: "🦚 🎶",
-    titulo: "Krishna",
-    texto: "Deidad representada frecuentemente con una flauta y una pluma de pavo real."
-  },
-  {
-    emoji: "☀️ 🙏 🔄",
-    titulo: "Surya Namaskar",
-    texto: "Saludo al Sol."
-  },
-  {
-    emoji: "🌬️ 👃 🧘‍♀️",
-    titulo: "Pranayama",
-    texto: "Prácticas y técnicas de respiración y regulación de la energía vital."
-  },
-  {
-    emoji: "❤️ 🕊️",
-    titulo: "Ahimsa",
-    texto: "No violencia. Una invitación a cultivar el respeto y el cuidado."
-  },
-  {
-    emoji: "🧘‍♀️ 🕯️",
-    titulo: "Dhyana",
-    texto: "Meditación."
-  },
-  {
-    emoji: "⚔️ 🧍‍♀️",
-    titulo: "Virabhadrasana",
-    texto: "Postura del guerrero."
-  },
-  {
-    emoji: "🕉️ 🎶",
-    titulo: "Mantra",
-    texto: "Sonido, palabra o frase que se repite con intención."
-  },
-  {
-    emoji: "🌙 🧘‍♀️ ⭐",
-    titulo: "Chandra Namaskar",
-    texto: "Saludo a la Luna. Existen distintas secuencias para practicarlo."
-  }
+  ["🐍 ⬆️", "Bhujangasana", "Postura de la cobra."],
+  ["🌳 🧍‍♀️", "Vrksasana", "Postura del árbol."],
+  ["🦚 🎶", "Krishna", "Deidad representada frecuentemente con una flauta y una pluma de pavo real."],
+  ["☀️ 🙏 🔄", "Surya Namaskar", "Saludo al Sol."],
+  ["🌬️ 👃 🧘‍♀️", "Pranayama", "Prácticas y técnicas de respiración y regulación de la energía vital."],
+  ["❤️ 🕊️", "Ahimsa", "No violencia. Una invitación a cultivar el respeto y el cuidado."],
+  ["🧘‍♀️ 🕯️", "Dhyana", "Meditación."],
+  ["⚔️ 🧍‍♀️", "Virabhadrasana", "Postura del guerrero."],
+  ["🕉️ 🎶", "Mantra", "Sonido, palabra o frase que se repite con intención."],
+  ["🌙 🧘‍♀️ ⭐", "Chandra Namaskar", "Saludo a la Luna. Existen distintas secuencias para practicarlo."]
 ];
 
 const contenedor = document.getElementById("tarjetas");
 
-function crearTarjetas() {
-  contenedor.innerHTML = "";
+preguntas.forEach((pregunta, indice) => {
+  const tarjeta = document.createElement("button");
+  tarjeta.type = "button";
+  tarjeta.className = "tarjeta";
+  tarjeta.setAttribute("aria-expanded", "false");
 
-  preguntas.forEach((pregunta, indice) => {
-    const tarjeta = document.createElement("button");
-    tarjeta.type = "button";
-    tarjeta.className = "tarjeta";
-    tarjeta.setAttribute("aria-label", "Tarjeta " + (indice + 1));
-    tarjeta.setAttribute("aria-pressed", "false");
+  tarjeta.innerHTML = `
+    <span class="numero">${String(indice + 1).padStart(2, "0")}</span>
+    <span class="emojis">${pregunta[0]}</span>
+    <span class="tocar">Tocá para descubrir ♡</span>
+    <span class="respuesta">
+      <span class="respuesta-titulo">${pregunta[1]}</span>
+      <span class="respuesta-texto">${pregunta[2]}</span>
+      <span class="volver">Tocá para volver</span>
+    </span>
+  `;
 
-    tarjeta.innerHTML = `
-      <span class="interior">
-        <span class="frente">
-          <span class="numero">${String(indice + 1).padStart(2, "0")}</span>
-          <span class="emojis">${pregunta.emoji}</span>
-          <span class="tocar">Tocá para descubrir ♡</span>
-        </span>
-
-        <span class="dorso">
-          <span class="respuesta-numero">${String(indice + 1).padStart(2, "0")}</span>
-          <span class="respuesta-titulo">${pregunta.titulo}</span>
-          <span class="respuesta-texto">${pregunta.texto}</span>
-          <span class="volver">Tocá para volver</span>
-        </span>
-      </span>
-    `;
-
-    tarjeta.addEventListener("click", () => {
-      tarjeta.classList.toggle("volteada");
-      tarjeta.setAttribute(
-        "aria-pressed",
-        tarjeta.classList.contains("volteada") ? "true" : "false"
-      );
-    });
-
-    contenedor.appendChild(tarjeta);
+  tarjeta.addEventListener("click", () => {
+    const abierta = tarjeta.classList.toggle("abierta");
+    tarjeta.setAttribute("aria-expanded", abierta ? "true" : "false");
   });
-}
+
+  contenedor.appendChild(tarjeta);
+});
 
 document.getElementById("reiniciar").addEventListener("click", () => {
   document.querySelectorAll(".tarjeta").forEach(tarjeta => {
-    tarjeta.classList.remove("volteada");
-    tarjeta.setAttribute("aria-pressed", "false");
+    tarjeta.classList.remove("abierta");
+    tarjeta.setAttribute("aria-expanded", "false");
   });
 });
-
-crearTarjetas();
 </script>
 
 </body>
