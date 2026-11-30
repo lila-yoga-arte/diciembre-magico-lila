@@ -150,7 +150,86 @@
       overflow-wrap: anywhere;
     }
 
+    /* ESTADÍSTICAS */
+
+    .stats-intro {
+      font-size: 13px;
+      line-height: 1.7;
+      opacity: .9;
+      margin-top: -5px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 13px;
+      margin: 20px 0;
+    }
+
+    .stat-card {
+      padding: 19px 12px;
+      text-align: center;
+      border: 1px solid #ffffff45;
+      border-radius: 13px;
+      background: #ffffff12;
+    }
+
+    .stat-number {
+      color: #ece12a;
+      font-size: clamp(27px, 5vw, 39px);
+      font-weight: 700;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    .stat-label {
+      margin-top: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .stats-list {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .stat-door {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 13px;
+      border: 1px solid #ffffff35;
+      border-radius: 10px;
+      background: #ffffff12;
+      font-size: 13px;
+    }
+
+    .stat-door-number {
+      color: #ece12a;
+      font-weight: 700;
+    }
+
+    .stat-door-count {
+      font-weight: 600;
+    }
+
+    .stats-updated {
+      font-size: 11px;
+      opacity: .75;
+      margin-top: 15px;
+    }
+
+    .stats-error {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #fff4d5;
+    }
+
     /* Vista previa con el mismo aspecto de las ventanitas del calendario */
+
     .preview-modal {
       display: none;
       position: fixed;
@@ -198,6 +277,7 @@
     }
 
     .preview-content p { margin: 0 0 15px; line-height: 1.85; }
+
     .preview-content h4 {
       color: #ece12a;
       font-family: Georgia, serif;
@@ -205,10 +285,12 @@
       font-weight: normal;
       margin: 25px 0 12px;
     }
+
     .preview-content strong { color: #ece12a; font-weight: 600; }
     .preview-content em { color: #fff4d5; }
     .preview-content ul { padding-left: 24px; margin: 8px 0 19px; }
     .preview-content li { padding-left: 4px; margin: 7px 0; line-height: 1.75; }
+
     .preview-content hr {
       border: 0;
       border-top: 1px solid #e4b12199;
@@ -308,6 +390,11 @@
       margin: 0;
     }
 
+    @media (max-width: 700px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .stats-list { grid-template-columns: repeat(2, 1fr); }
+    }
+
     @media (max-width: 600px) {
       body { padding: 14px; }
       .panel { padding: 16px; }
@@ -338,10 +425,58 @@
   </section>
 
   <section id="privateArea" class="hidden">
+
     <div class="panel">
       <h2>¡Hola, Yami! ♡</h2>
       <p>Desde acá podés preparar y publicar las 24 sorpresas.</p>
       <button id="logoutButton" class="secondary">Cerrar sesión</button>
+    </div>
+
+    <!-- ESTADÍSTICAS DEL CALENDARIO -->
+
+    <div class="panel" id="statisticsPanel">
+      <h2>Las visitas de Diciembre Mágico ♡</h2>
+
+      <p class="stats-intro">
+        Acá podés ver cuántas personas están llegando al calendario
+        y cuáles son las ventanitas más visitadas.
+      </p>
+
+      <div class="stats-grid">
+
+        <div class="stat-card">
+          <div class="stat-number" id="uniqueVisitors">—</div>
+          <div class="stat-label">Visitantes únicos estimados</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-number" id="totalVisits">—</div>
+          <div class="stat-label">Visitas registradas</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-number" id="totalOpenings">—</div>
+          <div class="stat-label">Aperturas de ventanitas</div>
+        </div>
+
+      </div>
+
+      <h3>Aperturas por ventanita</h3>
+      <p class="stats-intro">
+        Cada vez que alguien abre una sorpresa correctamente, se suma una apertura.
+      </p>
+
+      <div id="doorStatistics" class="stats-list">
+        <p>Cargando estadísticas...</p>
+      </div>
+
+      <p id="statsUpdated" class="stats-updated"></p>
+
+      <p id="statsError" class="stats-error hidden"></p>
+
+      <button type="button" id="refreshStatsButton">
+        Actualizar estadísticas ♡
+      </button>
     </div>
 
     <div class="panel">
@@ -409,22 +544,22 @@
         <button type="button" id="cancelButton" class="secondary">Cancelar</button>
       </form>
     </div>
+
   </section>
 
   <p id="message" role="status">Cargando...</p>
 </div>
 
-  <div id="previewModal" class="preview-modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
-    <div class="preview-content">
-      <button type="button" id="closePreview" class="close-preview" aria-label="Cerrar vista previa">×</button>
-      <div id="previewDay" class="preview-day">VENTANITA 01</div>
-      <h3 id="previewTitle"></h3>
-      <div id="previewText"></div>
-      <div id="previewMedia"></div>
-      <div class="preview-hint">Vista previa privada · Esto todavía no se publicó ♡</div>
-    </div>
+<div id="previewModal" class="preview-modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+  <div class="preview-content">
+    <button type="button" id="closePreview" class="close-preview" aria-label="Cerrar vista previa">×</button>
+    <div id="previewDay" class="preview-day">VENTANITA 01</div>
+    <h3 id="previewTitle"></h3>
+    <div id="previewText"></div>
+    <div id="previewMedia"></div>
+    <div class="preview-hint">Vista previa privada · Esto todavía no se publicó ♡</div>
   </div>
-
+</div>
 
 <script>
   const SUPABASE_URL = "https://gktohrkxtvednuwadlra.supabase.co";
@@ -446,10 +581,12 @@
 
   // Aceptamos MIME habituales y también extensiones, porque iOS a veces
   // informa un tipo vacío o distinto aunque el archivo sea un MP3 válido.
+
   function isAllowedMediaFile(file) {
     const type = (file.type || "").toLowerCase();
     const name = (file.name || "").toLowerCase();
     const extension = name.includes(".") ? name.split(".").pop() : "";
+
     const allowedExtensions = new Set([
       "jpg", "jpeg", "png", "gif", "webp", "avif",
       "mp4", "mov", "m4v", "webm",
@@ -471,6 +608,7 @@
 
     const name = (file.name || "").toLowerCase();
     const extension = name.includes(".") ? name.split(".").pop() : "";
+
     const fallbackTypes = {
       mp3: "audio/mpeg",
       m4a: "audio/mp4",
@@ -499,12 +637,112 @@
     message.textContent = text;
   }
 
-  // La vista previa usa el mismo formato de texto que el calendario.
+  // ----------------------------------------
+  // ESTADÍSTICAS
+  // ----------------------------------------
+
+  async function loadStatistics() {
+    const refreshButton = document.getElementById("refreshStatsButton");
+    const uniqueVisitors = document.getElementById("uniqueVisitors");
+    const totalVisits = document.getElementById("totalVisits");
+    const totalOpenings = document.getElementById("totalOpenings");
+    const doorStatistics = document.getElementById("doorStatistics");
+    const statsUpdated = document.getElementById("statsUpdated");
+    const statsError = document.getElementById("statsError");
+
+    refreshButton.disabled = true;
+    refreshButton.textContent = "Actualizando...";
+
+    statsError.classList.add("hidden");
+    statsError.textContent = "";
+
+    try {
+      const { data, error } = await client.rpc("get_calendar_stats");
+
+      if (error) {
+        throw error;
+      }
+
+      if (!data) {
+        throw new Error("No se recibieron estadísticas.");
+      }
+
+      uniqueVisitors.textContent =
+        Number(data.visitantes_unicos || 0).toLocaleString("es-AR");
+
+      totalVisits.textContent =
+        Number(data.visitas_totales || 0).toLocaleString("es-AR");
+
+      totalOpenings.textContent =
+        Number(data.aperturas_totales || 0).toLocaleString("es-AR");
+
+      const openings = data.aperturas_por_ventanita || {};
+
+      doorStatistics.replaceChildren();
+
+      for (let number = 1; number <= 24; number++) {
+        const count = Number(openings[String(number)] || 0);
+
+        const item = document.createElement("div");
+        item.className = "stat-door";
+
+        const day = document.createElement("span");
+        day.className = "stat-door-number";
+        day.textContent = String(number).padStart(2, "0");
+
+        const total = document.createElement("span");
+        total.className = "stat-door-count";
+        total.textContent = count.toLocaleString("es-AR") +
+          (count === 1 ? " apertura" : " aperturas");
+
+        item.append(day, total);
+        doorStatistics.appendChild(item);
+      }
+
+      statsUpdated.textContent =
+        "Última actualización: " +
+        new Date().toLocaleString("es-AR");
+
+    } catch (error) {
+      console.error("Error al cargar estadísticas:", error);
+
+      uniqueVisitors.textContent = "—";
+      totalVisits.textContent = "—";
+      totalOpenings.textContent = "—";
+
+      doorStatistics.replaceChildren();
+
+      const errorText = document.createElement("p");
+      errorText.textContent =
+        "Todavía no pudimos cargar las estadísticas. Revisá la conexión y volvé a intentarlo.";
+
+      doorStatistics.appendChild(errorText);
+
+      statsError.textContent =
+        "Detalle técnico: " + (error.message || "Error desconocido.");
+
+      statsError.classList.remove("hidden");
+
+      statsUpdated.textContent = "";
+    } finally {
+      refreshButton.disabled = false;
+      refreshButton.textContent = "Actualizar estadísticas ♡";
+    }
+  }
+
+  document.getElementById("refreshStatsButton")
+    .addEventListener("click", loadStatistics);
+
+  // ----------------------------------------
+  // VISTA PREVIA
+  // ----------------------------------------
+
   const previewModal = document.getElementById("previewModal");
   const previewTitle = document.getElementById("previewTitle");
   const previewDay = document.getElementById("previewDay");
   const previewText = document.getElementById("previewText");
   const previewMedia = document.getElementById("previewMedia");
+
   let previewObjectUrl = null;
 
   function escapeHTML(value) {
@@ -526,12 +764,14 @@
 
   function renderPreviewText(value) {
     previewText.replaceChildren();
+
     const lines = (value || "").replace(/\r\n?/g, "\n").split("\n");
     let paragraph = [];
     let list = null;
 
     function flushParagraph() {
       if (!paragraph.length) return;
+
       const p = document.createElement("p");
       p.innerHTML = paragraph.map(formatInline).join(" ");
       previewText.appendChild(p);
@@ -547,6 +787,7 @@
 
     for (const rawLine of lines) {
       const line = rawLine.trim();
+
       if (!line) {
         flushParagraph();
         closeList();
@@ -554,9 +795,11 @@
       }
 
       const heading = line.match(/^##\s+(.+)$/);
+
       if (heading) {
         flushParagraph();
         closeList();
+
         const h = document.createElement("h4");
         h.innerHTML = formatInline(heading[1]);
         previewText.appendChild(h);
@@ -571,9 +814,12 @@
       }
 
       const item = line.match(/^[-*]\s+(.+)$/);
+
       if (item) {
         flushParagraph();
+
         if (!list) list = document.createElement("ul");
+
         const li = document.createElement("li");
         li.innerHTML = formatInline(item[1]);
         list.appendChild(li);
@@ -591,6 +837,7 @@
   function closePreview() {
     previewModal.classList.remove("visible");
     previewMedia.replaceChildren();
+
     if (previewObjectUrl) {
       URL.revokeObjectURL(previewObjectUrl);
       previewObjectUrl = null;
@@ -601,19 +848,23 @@
     if (!url) return;
 
     let element;
+
     if (type === "imagen") {
       element = document.createElement("img");
       element.src = url;
       element.alt = title || "Imagen de la ventanita";
+
     } else if (type === "video") {
       element = document.createElement("video");
       element.src = url;
       element.controls = true;
       element.playsInline = true;
+
     } else if (type === "audio") {
       element = document.createElement("audio");
       element.src = url;
       element.controls = true;
+
     } else {
       const prompt = document.createElement("p");
       prompt.className = "surprise-prompt";
@@ -643,6 +894,7 @@
 
     previewDay.textContent = "VENTANITA " + String(number).padStart(2, "0");
     previewTitle.textContent = title || ("Ventanita " + number);
+
     renderPreviewText(content);
     previewMedia.replaceChildren();
 
@@ -673,25 +925,38 @@
           .createSignedUrl(mediaPath, 3600);
 
         if (error) throw error;
+
         addPreviewMedia(data?.signedUrl, type, title);
       }
+
     } catch (error) {
       console.error("Error al preparar la vista previa:", error);
+
       const errorMessage = document.createElement("p");
-      errorMessage.textContent = "No pudimos cargar el archivo para la vista previa. Revisá que esté guardado y volvé a intentarlo. ♡";
+      errorMessage.textContent =
+        "No pudimos cargar el archivo para la vista previa. Revisá que esté guardado y volvé a intentarlo. ♡";
+
       previewMedia.appendChild(errorMessage);
     }
   }
 
-  document.getElementById("previewButton").addEventListener("click", showPreview);
-  document.getElementById("closePreview").addEventListener("click", closePreview);
+  document.getElementById("previewButton")
+    .addEventListener("click", showPreview);
+
+  document.getElementById("closePreview")
+    .addEventListener("click", closePreview);
+
   previewModal.addEventListener("click", event => {
     if (event.target === previewModal) closePreview();
   });
+
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") closePreview();
   });
 
+  // ----------------------------------------
+  // AUTENTICACIÓN Y ACCESO ADMINISTRADOR
+  // ----------------------------------------
 
   async function checkAdmin() {
     const { data: { session } } = await client.auth.getSession();
@@ -707,43 +972,57 @@
 
     if (error || data !== true) {
       await client.auth.signOut();
+
       loginArea.classList.remove("hidden");
       privateArea.classList.add("hidden");
+
       showMessage("No se pudo verificar el acceso de administradora.");
       return;
     }
 
     loginArea.classList.add("hidden");
     privateArea.classList.remove("hidden");
+
     showMessage("Acceso autorizado ♡");
+
+    await loadStatistics();
     await loadDoors();
   }
 
-  document.getElementById("loginForm").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    showMessage("Ingresando...");
+  document.getElementById("loginForm")
+    .addEventListener("submit", async (event) => {
+      event.preventDefault();
 
-    const email = document.getElementById("email").value;
-    const password = document.getElementById("password").value;
+      showMessage("Ingresando...");
 
-    const { error } = await client.auth.signInWithPassword({
-      email,
-      password
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      const { error } = await client.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) {
+        showMessage("No se pudo ingresar. Revisá el email y la contraseña.");
+        return;
+      }
+
+      await checkAdmin();
     });
 
-    if (error) {
-      showMessage("No se pudo ingresar. Revisá el email y la contraseña.");
-      return;
-    }
+  document.getElementById("logoutButton")
+    .addEventListener("click", async () => {
+      await client.auth.signOut();
 
-    await checkAdmin();
-  });
+      editor.classList.add("hidden");
 
-  document.getElementById("logoutButton").addEventListener("click", async () => {
-    await client.auth.signOut();
-    editor.classList.add("hidden");
-    await checkAdmin();
-  });
+      await checkAdmin();
+    });
+
+  // ----------------------------------------
+  // CARGA DE LAS 24 VENTANITAS
+  // ----------------------------------------
 
   async function loadDoors() {
     showMessage("Cargando ventanitas...");
@@ -759,6 +1038,7 @@
     }
 
     const savedDoors = data || [];
+
     doorsContainer.replaceChildren();
 
     for (let number = 1; number <= 24; number++) {
@@ -777,15 +1057,18 @@
 
       const statusElement = document.createElement("div");
       statusElement.className = "status";
+
       statusElement.textContent = door
         ? (door.published ? "Publicada" : "Borrador")
         : "Sin crear";
 
       const editButton = document.createElement("button");
       editButton.textContent = "Editar";
+
       editButton.addEventListener("click", () => openEditor(number, door));
 
       card.append(numberElement, titleElement, statusElement, editButton);
+
       doorsContainer.appendChild(card);
     }
 
@@ -794,6 +1077,7 @@
 
   function openEditor(number, door) {
     document.getElementById("doorNumber").value = number;
+
     document.getElementById("editorHeading").textContent =
       "Ventanita " + String(number).padStart(2, "0");
 
@@ -805,19 +1089,29 @@
     document.getElementById("published").checked = door?.published || false;
 
     mediaFile.value = "";
+
     document.getElementById("removeMedia").checked = false;
 
     if (door?.media_path) {
-      mediaStatus.textContent = "♡ Ya hay un archivo privado cargado en esta ventanita.";
+      mediaStatus.textContent =
+        "♡ Ya hay un archivo privado cargado en esta ventanita.";
+
     } else if (door?.media_url) {
-      mediaStatus.textContent = "♡ Esta ventanita tiene un enlace externo cargado.";
+      mediaStatus.textContent =
+        "♡ Esta ventanita tiene un enlace externo cargado.";
+
     } else {
-      mediaStatus.textContent = "Todavía no hay ningún archivo cargado.";
+      mediaStatus.textContent =
+        "Todavía no hay ningún archivo cargado.";
     }
 
     editor.classList.remove("hidden");
     editor.scrollIntoView({ behavior: "smooth" });
   }
+
+  // ----------------------------------------
+  // SELECCIÓN Y VALIDACIÓN DE ARCHIVOS
+  // ----------------------------------------
 
   mediaFile.addEventListener("change", () => {
     const file = mediaFile.files[0];
@@ -830,7 +1124,8 @@
 
     if (file.size > maxSize) {
       mediaFile.value = "";
-      mediaStatus.textContent = "El archivo supera los 50 MB. Elegí uno más pequeño.";
+      mediaStatus.textContent =
+        "El archivo supera los 50 MB. Elegí uno más pequeño.";
       return;
     }
 
@@ -838,127 +1133,155 @@
 
     if (!validType) {
       mediaFile.value = "";
-      mediaStatus.textContent = "Ese formato no está permitido. Elegí una imagen, video, audio o PDF.";
+      mediaStatus.textContent =
+        "Ese formato no está permitido. Elegí una imagen, video, audio o PDF.";
       return;
     }
 
     mediaStatus.textContent = "Archivo seleccionado: " + file.name;
   });
 
-  document.getElementById("cancelButton").addEventListener("click", () => {
-    editor.classList.add("hidden");
-  });
-
-  document.getElementById("doorForm").addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    saveButton.disabled = true;
-
-    try {
-      showMessage("Preparando los cambios...");
-
-      const number = Number(document.getElementById("doorNumber").value);
-      const selectedFile = mediaFile.files[0];
-      const removeCurrent = document.getElementById("removeMedia").checked;
-
-      const oldPath = document.getElementById("mediaPath").value;
-      let mediaPath = oldPath || null;
-      let mediaUrl = document.getElementById("mediaUrl").value.trim() || null;
-
-      // Si se seleccionó un archivo nuevo, lo subimos al almacenamiento privado.
-      if (selectedFile) {
-        const maxSize = 50 * 1024 * 1024;
-
-        const validType = isAllowedMediaFile(selectedFile);
-
-        if (selectedFile.size > maxSize) {
-          throw new Error("El archivo supera el límite de 50 MB.");
-        }
-
-        if (!validType) {
-          throw new Error("El formato del archivo no está permitido.");
-        }
-
-        showMessage("Subiendo archivo...");
-
-        const safeName = selectedFile.name
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .replace(/[^\w.-]+/g, "_");
-
-        const filePath =
-          "ventanita-" +
-          String(number).padStart(2, "0") +
-          "/" +
-          Date.now() +
-          "-" +
-          safeName;
-
-        const { error: uploadError } = await client.storage
-          .from("diciembre-magico")
-          .upload(filePath, selectedFile, {
-            cacheControl: "3600",
-            upsert: false,
-            contentType: getMediaContentType(selectedFile)
-          });
-
-        if (uploadError) {
-          throw new Error("No se pudo subir el archivo: " + uploadError.message);
-        }
-
-        mediaPath = filePath;
-        mediaUrl = null;
-      } else if (removeCurrent) {
-        mediaPath = null;
-        mediaUrl = null;
-      } else if (mediaUrl) {
-        // Si se eligió un enlace externo, dejamos de usar el archivo privado anterior.
-        mediaPath = null;
-      }
-
-      const doorData = {
-        numero: number,
-        titulo: document.getElementById("doorTitle").value.trim(),
-        contenido: document.getElementById("doorContent").value,
-        tipo_contenido: document.getElementById("doorType").value,
-        media_url: mediaUrl,
-        media_path: mediaPath,
-        published: document.getElementById("published").checked,
-        updated_at: new Date().toISOString()
-      };
-
-      showMessage("Guardando ventanita...");
-
-      const { error } = await client
-        .from("ventanitas")
-        .upsert(doorData, { onConflict: "numero" });
-
-      if (error) {
-        throw new Error("No se pudo guardar: " + error.message);
-      }
-
-      // Una vez guardados los cambios, intentamos borrar el archivo anterior
-      // si fue reemplazado o quitado.
-      if (oldPath && oldPath !== mediaPath) {
-        const { error: deleteError } = await client.storage
-          .from("diciembre-magico")
-          .remove([oldPath]);
-
-        if (deleteError) {
-          console.warn("No se pudo eliminar el archivo anterior:", deleteError.message);
-        }
-      }
-
+  document.getElementById("cancelButton")
+    .addEventListener("click", () => {
       editor.classList.add("hidden");
-      showMessage("¡Ventanita guardada! ♡");
-      await loadDoors();
+    });
 
-    } catch (error) {
-      showMessage(error.message || "Ocurrió un error al guardar.");
-    } finally {
-      saveButton.disabled = false;
-    }
-  });
+  // ----------------------------------------
+  // GUARDAR VENTANITAS
+  // ----------------------------------------
+
+  document.getElementById("doorForm")
+    .addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      saveButton.disabled = true;
+
+      try {
+        showMessage("Preparando los cambios...");
+
+        const number = Number(
+          document.getElementById("doorNumber").value
+        );
+
+        const selectedFile = mediaFile.files[0];
+
+        const removeCurrent =
+          document.getElementById("removeMedia").checked;
+
+        const oldPath =
+          document.getElementById("mediaPath").value;
+
+        let mediaPath = oldPath || null;
+
+        let mediaUrl =
+          document.getElementById("mediaUrl").value.trim() || null;
+
+        // Si se seleccionó un archivo nuevo, lo subimos al almacenamiento privado.
+
+        if (selectedFile) {
+          const maxSize = 50 * 1024 * 1024;
+
+          const validType = isAllowedMediaFile(selectedFile);
+
+          if (selectedFile.size > maxSize) {
+            throw new Error("El archivo supera el límite de 50 MB.");
+          }
+
+          if (!validType) {
+            throw new Error("El formato del archivo no está permitido.");
+          }
+
+          showMessage("Subiendo archivo...");
+
+          const safeName = selectedFile.name
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^\w.-]+/g, "_");
+
+          const filePath =
+            "ventanita-" +
+            String(number).padStart(2, "0") +
+            "/" +
+            Date.now() +
+            "-" +
+            safeName;
+
+          const { error: uploadError } = await client.storage
+            .from("diciembre-magico")
+            .upload(filePath, selectedFile, {
+              cacheControl: "3600",
+              upsert: false,
+              contentType: getMediaContentType(selectedFile)
+            });
+
+          if (uploadError) {
+            throw new Error(
+              "No se pudo subir el archivo: " + uploadError.message
+            );
+          }
+
+          mediaPath = filePath;
+          mediaUrl = null;
+
+        } else if (removeCurrent) {
+          mediaPath = null;
+          mediaUrl = null;
+
+        } else if (mediaUrl) {
+          // Si se eligió un enlace externo, dejamos de usar el archivo privado anterior.
+          mediaPath = null;
+        }
+
+        const doorData = {
+          numero: number,
+          titulo: document.getElementById("doorTitle").value.trim(),
+          contenido: document.getElementById("doorContent").value,
+          tipo_contenido: document.getElementById("doorType").value,
+          media_url: mediaUrl,
+          media_path: mediaPath,
+          published: document.getElementById("published").checked,
+          updated_at: new Date().toISOString()
+        };
+
+        showMessage("Guardando ventanita...");
+
+        const { error } = await client
+          .from("ventanitas")
+          .upsert(doorData, { onConflict: "numero" });
+
+        if (error) {
+          throw new Error("No se pudo guardar: " + error.message);
+        }
+
+        // Una vez guardados los cambios, intentamos borrar el archivo anterior
+        // si fue reemplazado o quitado.
+
+        if (oldPath && oldPath !== mediaPath) {
+          const { error: deleteError } = await client.storage
+            .from("diciembre-magico")
+            .remove([oldPath]);
+
+          if (deleteError) {
+            console.warn(
+              "No se pudo eliminar el archivo anterior:",
+              deleteError.message
+            );
+          }
+        }
+
+        editor.classList.add("hidden");
+
+        showMessage("¡Ventanita guardada! ♡");
+
+        await loadDoors();
+
+      } catch (error) {
+        showMessage(error.message || "Ocurrió un error al guardar.");
+
+      } finally {
+        saveButton.disabled = false;
+      }
+    });
 
   checkAdmin();
 </script>
