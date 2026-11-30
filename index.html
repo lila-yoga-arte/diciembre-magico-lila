@@ -222,7 +222,6 @@
       letter-spacing: 1px;
     }
 
-    /* Botón flotante de Instagram */
     .instagram-float {
       position: fixed;
       right: 20px;
@@ -345,7 +344,11 @@
     }
 
     #modal-media {
-      margin-top: 20px;
+      margin-top: 24px;
+    }
+
+    #modal-media .media-item {
+      margin: 25px 0;
     }
 
     #modal-media img,
@@ -357,9 +360,55 @@
       border-radius: 12px;
     }
 
-    #modal-media audio {
+    #modal-media video {
       width: 100%;
-      margin: 15px 0;
+      background: #38213d;
+    }
+
+    /* TARJETA DESTACADA PARA AUDIOS */
+    #modal-media .audio-card {
+      margin: 25px 0;
+      padding: 22px 17px;
+      border: 1px solid #ffffff65;
+      border-radius: 17px;
+      background: linear-gradient(145deg, #805487, #70466f);
+      box-shadow: 0 6px 18px #38213d35;
+      text-align: center;
+    }
+
+    #modal-media .audio-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: var(--amarillo);
+      color: #70466f;
+      font-size: 25px;
+    }
+
+    #modal-media .audio-title {
+      color: var(--amarillo);
+      font-family: Georgia, serif;
+      font-size: 21px;
+      margin: 0 0 15px;
+    }
+
+    #modal-media audio {
+      display: block;
+      width: 100%;
+      height: 54px;
+      margin: 12px auto 0;
+      border-radius: 30px;
+    }
+
+    #modal-media .media-name {
+      color: #ffffffdf;
+      font-size: 13px;
+      text-align: center;
+      margin: 8px 0;
     }
 
     #modal-media .surprise-prompt {
@@ -371,11 +420,12 @@
       line-height: 1.6;
     }
 
-    #modal-media .surprise-button {
+    #modal-media .surprise-button,
+    #modal-media .image-toggle {
       display: block;
       width: fit-content;
       max-width: 100%;
-      margin: 0 auto 12px;
+      margin: 14px auto 12px;
       padding: 14px 28px;
       border-radius: 30px;
       color: #70466f;
@@ -389,10 +439,25 @@
       text-align: center;
       overflow-wrap: anywhere;
       transition: transform .2s, background .2s;
+      cursor: pointer;
+    }
+
+    #modal-media .surprise-button {
+      color: white;
+      background: var(--terracota);
     }
 
     #modal-media .surprise-button:hover {
       transform: translateY(-2px);
+      background: #a94438;
+    }
+
+    #modal-media .image-toggle:hover {
+      transform: translateY(-2px);
+      background: var(--dorado);
+    }
+
+    #modal-media .image-toggle[aria-expanded="true"] {
       background: var(--dorado);
     }
 
@@ -423,6 +488,14 @@
         bottom: 12px;
         padding: 11px 15px;
         font-size: 12px;
+      }
+
+      .modal-content {
+        padding: 24px 18px;
+      }
+
+      #modal-media .audio-card {
+        padding: 19px 13px;
       }
     }
   </style>
@@ -499,7 +572,6 @@
     </footer>
   </main>
 
-  <!-- Instagram flotante -->
   <a
     class="instagram-float"
     href="https://www.instagram.com/lila.yoga.arte/"
@@ -576,7 +648,6 @@
 
       } catch (error) {
         console.warn("No se pudo guardar el identificador anónimo:", error);
-
         return "temporal-" + Math.random().toString(36).slice(2);
       }
     }
@@ -678,7 +749,10 @@
       return 24;
     }
 
-    // Convierte texto con formato sencillo en elementos visuales seguros.
+    // ----------------------------------------
+    // FORMATO DEL TEXTO
+    // ----------------------------------------
+
     function escapeHTML(value) {
       return value.replace(/[&<>"']/g, character => ({
         "&": "&amp;",
@@ -761,13 +835,17 @@
       closeList();
     }
 
-    function addMedia(record) {
-      if (!record.media_url) return;
+    // ----------------------------------------
+    // RECURSOS MULTIMEDIA
+    // ----------------------------------------
+
+    function addMedia(item) {
+      if (!item || !item.media_url) return;
 
       let url;
 
       try {
-        url = new URL(record.media_url);
+        url = new URL(item.media_url);
 
         if (url.protocol !== "https:" && url.protocol !== "http:") {
           return;
@@ -777,43 +855,94 @@
         return;
       }
 
-      let element;
+      const type = item.tipo || item.tipo_contenido || "enlace";
+      const name = item.nombre || "";
+      const wrapper = document.createElement("div");
 
-      if (record.tipo_contenido === "imagen") {
-        element = document.createElement("img");
-        element.src = url.href;
-        element.alt = record.titulo || "Imagen de la ventanita";
+      wrapper.className = "media-item";
+
+      // IMÁGENES: botón amarillo para desplegar.
+      if (type === "imagen" || type === "image") {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "image-toggle";
+        button.textContent = "♡ VER IMAGEN";
+        button.setAttribute("aria-expanded", "false");
+
+        const image = document.createElement("img");
+        image.src = url.href;
+        image.alt = name || "Imagen de la ventanita";
+        image.hidden = true;
+        image.loading = "lazy";
+
+        button.addEventListener("click", () => {
+          const isOpen = !image.hidden;
+          image.hidden = isOpen;
+          button.setAttribute("aria-expanded", String(!isOpen));
+          button.textContent = isOpen ? "♡ VER IMAGEN" : "♡ OCULTAR IMAGEN";
+        });
+
+        wrapper.appendChild(button);
+        wrapper.appendChild(image);
       }
 
-      else if (record.tipo_contenido === "video") {
-        element = document.createElement("video");
-        element.src = url.href;
-        element.controls = true;
-        element.playsInline = true;
+      // AUDIOS: tarjeta grande y reproductor destacado.
+      else if (type === "audio") {
+        const card = document.createElement("div");
+        card.className = "audio-card";
+
+        const icon = document.createElement("div");
+        icon.className = "audio-icon";
+        icon.textContent = "♫";
+        card.appendChild(icon);
+
+        const title = document.createElement("p");
+        title.className = "audio-title";
+        title.textContent = name || "Una sorpresa para escuchar";
+        card.appendChild(title);
+
+        const audio = document.createElement("audio");
+        audio.src = url.href;
+        audio.controls = true;
+        audio.preload = "metadata";
+        card.appendChild(audio);
+
+        wrapper.appendChild(card);
       }
 
-      else if (record.tipo_contenido === "audio") {
-        element = document.createElement("audio");
-        element.src = url.href;
-        element.controls = true;
+      // VIDEOS.
+      else if (type === "video") {
+        const video = document.createElement("video");
+        video.src = url.href;
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = "metadata";
+        wrapper.appendChild(video);
       }
 
+      // OTROS ARCHIVOS Y ENLACES.
       else {
         const prompt = document.createElement("p");
         prompt.className = "surprise-prompt";
         prompt.textContent = "♡ ¡Hacé clic acá y descubrí tu sorpresa!";
-        modalMedia.appendChild(prompt);
+        wrapper.appendChild(prompt);
 
-        element = document.createElement("a");
-        element.href = url.href;
-        element.target = "_blank";
-        element.rel = "noopener noreferrer";
-        element.className = "surprise-button";
-        element.textContent = "♡ DESCUBRIR ↗";
+        const link = document.createElement("a");
+        link.href = url.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className = "surprise-button";
+        link.textContent = name || "♡ DESCUBRIR ↗";
+
+        wrapper.appendChild(link);
       }
 
-      modalMedia.appendChild(element);
+      modalMedia.appendChild(wrapper);
     }
+
+    // ----------------------------------------
+    // APERTURA DE VENTANITAS
+    // ----------------------------------------
 
     async function openDoor(record) {
       modalTitle.textContent = record.titulo || ("Ventanita " + record.numero);
@@ -837,14 +966,24 @@
 
         modalMedia.replaceChildren();
 
-        const recordWithMedia = {
-          ...record,
-          media_url: data?.media_url || null
-        };
+        const mediaItems = Array.isArray(data?.media_items)
+          ? data.media_items
+          : [];
 
-        addMedia(recordWithMedia);
+        // Mostramos los archivos nuevos en el orden en que fueron cargados.
+        mediaItems.forEach(item => {
+          addMedia(item);
+        });
 
-        // Registramos la apertura cuando la sorpresa se cargó correctamente.
+        // Compatibilidad con archivos anteriores.
+        if (data?.media_url && mediaItems.length === 0) {
+          addMedia({
+            tipo: record.tipo_contenido || "enlace",
+            nombre: record.titulo || "Archivo",
+            media_url: data.media_url
+          });
+        }
+
         registerDoorOpening(record.numero).catch(error => {
           console.warn("Error al registrar la apertura:", error);
         });
@@ -860,6 +999,10 @@
         modalMedia.appendChild(errorMessage);
       }
     }
+
+    // ----------------------------------------
+    // CARGA DEL CALENDARIO
+    // ----------------------------------------
 
     async function loadCalendar() {
       notice.textContent = "Preparando las ventanitas... ♡";
@@ -903,7 +1046,6 @@
 
         if (available) {
           door.classList.add("open");
-
           door.addEventListener("click", () => {
             openDoor(record);
           });
@@ -914,6 +1056,10 @@
 
       notice.textContent = "Cada día se abre una nueva ventanita. ♡";
     }
+
+    // ----------------------------------------
+    // CIERRE DE LA VENTANITA
+    // ----------------------------------------
 
     document.getElementById("close").addEventListener("click", () => {
       modal.classList.remove("visible");
@@ -930,6 +1076,10 @@
         modal.classList.remove("visible");
       }
     });
+
+    // ----------------------------------------
+    // COMPARTIR
+    // ----------------------------------------
 
     const shareText = encodeURIComponent(
       "¡Te regalo Diciembre Mágico! 24 días de yoga, arte, juegos y sorpresas. ♡"
