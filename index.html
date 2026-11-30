@@ -222,6 +222,43 @@
       letter-spacing: 1px;
     }
 
+    /* Botón flotante de Instagram */
+    .instagram-float {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 12px 19px;
+      border: 1px solid #ffffff75;
+      border-radius: 30px;
+      background: var(--amarillo);
+      color: #70466f;
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 4px 16px #38213d45;
+      transition: transform .2s, background .2s;
+    }
+
+    .instagram-float:hover {
+      transform: translateY(-4px);
+      background: var(--dorado);
+    }
+
+    .instagram-float svg {
+      width: 19px;
+      height: 19px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     .modal {
       display: none;
       position: fixed;
@@ -380,6 +417,13 @@
       .intro { padding: 19px; }
 
       .community-card { padding: 23px 18px; }
+
+      .instagram-float {
+        right: 12px;
+        bottom: 12px;
+        padding: 11px 15px;
+        font-size: 12px;
+      }
     }
   </style>
 </head>
@@ -455,6 +499,22 @@
     </footer>
   </main>
 
+  <!-- Instagram flotante -->
+  <a
+    class="instagram-float"
+    href="https://www.instagram.com/lila.yoga.arte/"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Seguinos en Instagram"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+      <circle cx="12" cy="12" r="4"></circle>
+      <circle cx="17.5" cy="6.5" r="1"></circle>
+    </svg>
+    Seguinos ♡
+  </a>
+
   <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-content">
       <button class="close" id="close" aria-label="Cerrar">×</button>
@@ -481,6 +541,105 @@
     const modalText = document.getElementById("modal-text");
     const modalMedia = document.getElementById("modal-media");
     const notice = document.getElementById("notice");
+
+    // ----------------------------------------
+    // SEGUIMIENTO ANÓNIMO DE VISITAS
+    // ----------------------------------------
+
+    function getVisitorId() {
+      const storageKey = "diciembre_magico_visitante_id";
+
+      try {
+        let visitorId = localStorage.getItem(storageKey);
+
+        if (!visitorId) {
+          if (window.crypto && typeof window.crypto.randomUUID === "function") {
+            visitorId = window.crypto.randomUUID();
+          } else {
+            visitorId = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(
+              /[xy]/g,
+              function(character) {
+                const random = Math.random() * 16 | 0;
+                const value = character === "x"
+                  ? random
+                  : (random & 0x3 | 0x8);
+
+                return value.toString(16);
+              }
+            );
+          }
+
+          localStorage.setItem(storageKey, visitorId);
+        }
+
+        return visitorId;
+
+      } catch (error) {
+        console.warn("No se pudo guardar el identificador anónimo:", error);
+
+        return "temporal-" + Math.random().toString(36).slice(2);
+      }
+    }
+
+    async function registerVisit() {
+      const visitorId = getVisitorId();
+      const date = getArgentinaDate();
+
+      const dateKey = [
+        date.year,
+        String(date.month).padStart(2, "0"),
+        String(date.day).padStart(2, "0")
+      ].join("-");
+
+      const storageKey = "diciembre_magico_visita_" + dateKey;
+
+      try {
+        if (localStorage.getItem(storageKey) === "1") {
+          return;
+        }
+      } catch (error) {
+        console.warn("No se pudo consultar el registro local:", error);
+      }
+
+      const { error } = await db
+        .from("visitas_calendario")
+        .insert({
+          visitante_id: visitorId,
+          tipo: "visita",
+          numero_ventanita: null
+        });
+
+      if (error) {
+        console.warn("No se pudo registrar la visita:", error);
+        return;
+      }
+
+      try {
+        localStorage.setItem(storageKey, "1");
+      } catch (error) {
+        console.warn("No se pudo guardar la marca de visita:", error);
+      }
+    }
+
+    async function registerDoorOpening(number) {
+      const visitorId = getVisitorId();
+
+      const { error } = await db
+        .from("visitas_calendario")
+        .insert({
+          visitante_id: visitorId,
+          tipo: "ventanita",
+          numero_ventanita: number
+        });
+
+      if (error) {
+        console.warn("No se pudo registrar la apertura:", error);
+      }
+    }
+
+    // ----------------------------------------
+    // FECHA Y APERTURA DEL CALENDARIO
+    // ----------------------------------------
 
     function getArgentinaDate() {
       const parts = new Intl.DateTimeFormat("en-US", {
@@ -685,6 +844,11 @@
 
         addMedia(recordWithMedia);
 
+        // Registramos la apertura cuando la sorpresa se cargó correctamente.
+        registerDoorOpening(record.numero).catch(error => {
+          console.warn("Error al registrar la apertura:", error);
+        });
+
       } catch (error) {
         console.error("No se pudo cargar el recurso:", error);
         modalMedia.replaceChildren();
@@ -775,6 +939,11 @@
 
     document.getElementById("share").href =
       "https://wa.me/?text=" + shareText + "%20" + encodeURIComponent(pageUrl);
+
+    // Registramos una visita por navegador por día.
+    registerVisit().catch(error => {
+      console.warn("No se pudo registrar la visita:", error);
+    });
 
     loadCalendar();
   </script>
