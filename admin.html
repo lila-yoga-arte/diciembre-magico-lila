@@ -2,1288 +2,662 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Administración · Diciembre Mágico</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      padding: 24px;
-      background: #9f6aa3;
-      color: white;
-      font-family: 'Poppins', sans-serif;
-    }
-
-    .container {
-      max-width: 1050px;
-      margin: auto;
-    }
-
-    h1 {
-      color: #ece12a;
-      text-align: center;
-      margin-bottom: 5px;
-    }
-
-    .subtitle {
-      text-align: center;
-      margin-top: 0;
-      margin-bottom: 30px;
-    }
-
-    .panel, .door-card {
-      background: rgba(255,255,255,.13);
-      border: 1px solid rgba(255,255,255,.3);
-      border-radius: 16px;
-      padding: 22px;
-      margin-bottom: 20px;
-    }
-
-    input, textarea, select {
-      width: 100%;
-      padding: 12px;
-      margin: 7px 0 16px;
-      border: 0;
-      border-radius: 9px;
-      font: inherit;
-      color: #49364c;
-      background: white;
-    }
-
-    input[type="file"] {
-      color: #49364c;
-      font-size: 13px;
-    }
-
-    textarea {
-      min-height: 180px;
-      resize: vertical;
-    }
-
-    label {
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    button {
-      border: 0;
-      border-radius: 9px;
-      padding: 12px 18px;
-      background: #ece12a;
-      color: #49364c;
-      font: inherit;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    button:hover { opacity: .88; }
-
-    button:disabled {
-      opacity: .6;
-      cursor: wait;
-    }
-
-    .secondary {
-      background: white;
-      margin-left: 8px;
-    }
-
-    .danger {
-      background: #c64e3f;
-      color: white;
-    }
-
-    .doors {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-      gap: 12px;
-    }
-
-    .door-card {
-      margin: 0;
-      text-align: center;
-      padding: 16px 10px;
-    }
-
-    .door-card button {
-      width: 100%;
-      margin-top: 10px;
-      padding: 9px;
-    }
-
-    .door-number {
-      font-size: 28px;
-      color: #ece12a;
-      font-weight: 700;
-    }
-
-    .door-title {
-      font-size: 13px;
-      overflow-wrap: anywhere;
-      min-height: 38px;
-    }
-
-    .status {
-      font-size: 12px;
-      opacity: .9;
-    }
-
-    .help {
-      font-size: 12px;
-      opacity: .9;
-      margin-top: -10px;
-      margin-bottom: 16px;
-      line-height: 1.6;
-    }
-
-    .file-status {
-      background: rgba(255,255,255,.13);
-      border-radius: 9px;
-      padding: 10px 12px;
-      font-size: 12px;
-      margin: -5px 0 16px;
-      overflow-wrap: anywhere;
-    }
-
-    /* ESTADÍSTICAS */
-
-    .stats-intro {
-      font-size: 13px;
-      line-height: 1.7;
-      opacity: .9;
-      margin-top: -5px;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 13px;
-      margin: 20px 0;
-    }
-
-    .stat-card {
-      padding: 19px 12px;
-      text-align: center;
-      border: 1px solid #ffffff45;
-      border-radius: 13px;
-      background: #ffffff12;
-    }
-
-    .stat-number {
-      color: #ece12a;
-      font-size: clamp(27px, 5vw, 39px);
-      font-weight: 700;
-      line-height: 1.2;
-      overflow-wrap: anywhere;
-    }
-
-    .stat-label {
-      margin-top: 8px;
-      font-size: 12px;
-      line-height: 1.5;
-    }
-
-    .stats-list {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-top: 18px;
-    }
-
-    .stat-door {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 11px 13px;
-      border: 1px solid #ffffff35;
-      border-radius: 10px;
-      background: #ffffff12;
-      font-size: 13px;
-    }
-
-    .stat-door-number {
-      color: #ece12a;
-      font-weight: 700;
-    }
-
-    .stat-door-count {
-      font-weight: 600;
-    }
-
-    .stats-updated {
-      font-size: 11px;
-      opacity: .75;
-      margin-top: 15px;
-    }
-
-    .stats-error {
-      font-size: 13px;
-      line-height: 1.6;
-      color: #fff4d5;
-    }
-
-    /* Vista previa con el mismo aspecto de las ventanitas del calendario */
-
-    .preview-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 20;
-      background: #281b2dcc;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      overflow-y: auto;
-    }
-
-    .preview-modal.visible { display: flex; }
-
-    .preview-content {
-      max-width: 520px;
-      width: 100%;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 30px 25px;
-      border: 1px solid #e4b121;
-      border-radius: 20px;
-      background: #9f6aa3;
-      color: white;
-      line-height: 1.7;
-      font-family: 'Poppins', sans-serif;
-      position: relative;
-      text-align: left;
-    }
-
-    .preview-content h3 {
-      color: #ece12a;
-      font-family: Georgia, serif;
-      font-size: 28px;
-      font-weight: normal;
-      margin: 10px 0 18px;
-      text-align: left;
-    }
-
-    .preview-day {
-      color: #e4b121;
-      font-size: 11px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-    }
-
-    .preview-content p { margin: 0 0 15px; line-height: 1.85; }
-
-    .preview-content h4 {
-      color: #ece12a;
-      font-family: Georgia, serif;
-      font-size: 21px;
-      font-weight: normal;
-      margin: 25px 0 12px;
-    }
-
-    .preview-content strong { color: #ece12a; font-weight: 600; }
-    .preview-content em { color: #fff4d5; }
-    .preview-content ul { padding-left: 24px; margin: 8px 0 19px; }
-    .preview-content li { padding-left: 4px; margin: 7px 0; line-height: 1.75; }
-
-    .preview-content hr {
-      border: 0;
-      border-top: 1px solid #e4b12199;
-      margin: 22px auto;
-      width: 55%;
-    }
-
-    #previewMedia { margin-top: 20px; }
-
-    #previewMedia img, #previewMedia video {
-      display: block;
-      max-width: 100%;
-      height: auto;
-      margin: 15px auto;
-      border-radius: 12px;
-    }
-
-    #previewMedia audio { width: 100%; margin: 15px 0; }
-
-    #previewMedia .surprise-prompt {
-      margin: 24px 0 10px;
-      color: #ece12a;
-      font-size: 14px;
-      font-weight: 500;
-      text-align: center;
-      line-height: 1.6;
-    }
-
-    #previewMedia .surprise-button {
-      display: block;
-      width: fit-content;
-      max-width: 100%;
-      margin: 0 auto 12px;
-      padding: 14px 28px;
-      border-radius: 30px;
-      color: #70466f;
-      background: #ece12a;
-      border: 1px solid #e4b121;
-      text-decoration: none;
-      font-family: 'Poppins', sans-serif;
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: .5px;
-      text-align: center;
-      overflow-wrap: anywhere;
-      transition: transform .2s, background .2s;
-    }
-
-    #previewMedia .surprise-button:hover {
-      transform: translateY(-2px);
-      background: #e4b121;
-    }
-
-    .preview-hint {
-      margin-top: 22px;
-      padding-top: 12px;
-      border-top: 1px solid #ffffff44;
-      color: #ffffffc9;
-      font-size: 11px;
-      text-align: center;
-    }
-
-    .preview-content .close-preview {
-      display: block;
-      margin-left: auto;
-      border: 0;
-      background: transparent;
-      color: white;
-      font-size: 25px;
-      cursor: pointer;
-      padding: 0 6px;
-    }
-
-    .preview-button {
-      background: white;
-      color: #49364c;
-      margin-right: 8px;
-    }
-
-    .hidden { display: none !important; }
-
-    #message {
-      margin: 14px 0;
-      font-size: 14px;
-      font-weight: 500;
-    }
-
-    .checkbox-line {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin: 12px 0 20px;
-    }
-
-    .checkbox-line input {
-      width: auto;
-      margin: 0;
-    }
-
-    @media (max-width: 700px) {
-      .stats-grid { grid-template-columns: 1fr; }
-      .stats-list { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    @media (max-width: 600px) {
-      body { padding: 14px; }
-      .panel { padding: 16px; }
-      .secondary { margin: 8px 0 0; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administración · Diciembre Mágico</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:#9f6aa3;color:white;font-family:Poppins,sans-serif}
+.container{max-width:1050px;margin:auto}
+h1{color:#ece12a;text-align:center;margin-bottom:5px}
+.subtitle{text-align:center;margin:0 0 30px}
+.panel,.door-card{background:#ffffff21;border:1px solid #ffffff4d;border-radius:16px;padding:22px;margin-bottom:20px}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 16px;border:0;border-radius:9px;font:inherit;color:#49364c;background:white}
+input[type=file]{font-size:13px}
+textarea{min-height:180px;resize:vertical}
+label{font-size:14px;font-weight:600}
+button{border:0;border-radius:9px;padding:12px 18px;background:#ece12a;color:#49364c;font:inherit;font-weight:600;cursor:pointer}
+button:hover{opacity:.88}
+button:disabled{opacity:.6;cursor:wait}
+.secondary{background:white;margin-left:8px}
+.danger{background:#c64e3f;color:white}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}
+.door-card{margin:0;text-align:center;padding:16px 10px}
+.door-card button{width:100%;margin-top:10px;padding:9px}
+.door-number{font-size:28px;color:#ece12a;font-weight:700}
+.door-title{font-size:13px;overflow-wrap:anywhere;min-height:38px}
+.status,.help{font-size:12px;opacity:.9;line-height:1.6}
+.help{margin:-10px 0 16px}
+.hidden{display:none!important}
+#message{margin:14px 0;font-size:14px;font-weight:500}
+.checkbox-line{display:flex;align-items:center;gap:10px;margin:12px 0 20px}
+.checkbox-line input{width:auto;margin:0}
+.stats-intro{font-size:13px;line-height:1.7;opacity:.9}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:20px 0}
+.stat-card,.stat-door{border:1px solid #ffffff45;border-radius:13px;background:#ffffff12;padding:15px}
+.stat-card{text-align:center}
+.stat-number{color:#ece12a;font-size:clamp(27px,5vw,39px);font-weight:700}
+.stat-label{font-size:12px}
+.stats-list{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.stat-door{display:flex;justify-content:space-between;font-size:13px}
+.stat-door-number{color:#ece12a;font-weight:700}
+.stats-updated,.preview-hint{font-size:11px;opacity:.75}
+.stats-error{font-size:13px;color:#fff4d5}
+.file-list{display:grid;gap:9px;margin:12px 0 18px}
+.file-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #ffffff45;border-radius:10px;background:#ffffff12;font-size:12px;overflow-wrap:anywhere}
+.file-item button{padding:7px 10px;flex-shrink:0}
+.file-name{min-width:0}
+.file-kind{display:block;opacity:.75;font-size:11px}
+.preview-modal{display:none;position:fixed;inset:0;z-index:20;background:#281b2dcc;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.preview-modal.visible{display:flex}
+.preview-content{max-width:520px;width:100%;max-height:90vh;overflow-y:auto;padding:25px;border:1px solid #e4b121;border-radius:20px;background:#9f6aa3;line-height:1.7;position:relative}
+.preview-content h3{color:#ece12a;font:normal 28px Georgia,serif;margin:10px 0 18px}
+.preview-day{color:#e4b121;font-size:11px;letter-spacing:2px}
+.preview-content p{margin:0 0 15px;line-height:1.85}
+.preview-content h4{color:#ece12a;font:normal 21px Georgia,serif;margin:25px 0 12px}
+.preview-content strong{color:#ece12a}
+.preview-content em{color:#fff4d5}
+.preview-content ul{padding-left:24px}
+.preview-content hr{border:0;border-top:1px solid #e4b12199;margin:22px auto;width:55%}
+#previewMedia{margin-top:20px}
+#previewMedia img,#previewMedia video{display:block;max-width:100%;height:auto;margin:15px auto;border-radius:12px}
+#previewMedia audio{width:100%;margin:12px 0}
+#previewMedia .media-action{display:block;width:fit-content;max-width:100%;margin:12px auto;padding:12px 24px;border-radius:30px;color:white;text-decoration:none;font-size:13px;font-weight:600;text-align:center;overflow-wrap:anywhere}
+#previewMedia .image-action{background:#9f6aa3;border:1px solid #ece12a}
+#previewMedia .other-action{background:#c64e3f}
+.close-preview{display:block;margin-left:auto;background:transparent;color:white;font-size:25px;padding:0 6px}
+.preview-button{background:white;color:#49364c;margin-right:8px}
+.preview-hint{text-align:center;border-top:1px solid #ffffff44;padding-top:12px;margin-top:22px}
+@media(max-width:700px){.stats-grid{grid-template-columns:1fr}.stats-list{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){body{padding:14px}.panel{padding:16px}.secondary{margin:8px 0 0}.file-item{align-items:flex-start}}
+</style>
 </head>
-
 <body>
 <div class="container">
+<h1>Diciembre Mágico</h1>
+<p class="subtitle">Panel privado de administración · LÎLÂ ♡</p>
 
-  <h1>Diciembre Mágico</h1>
-  <p class="subtitle">Panel privado de administración · LÎLÂ ♡</p>
+<section id="loginArea" class="panel">
+<h2>¡Hola, Yami! ♡</h2>
+<p>Ingresá para administrar tus 24 ventanitas.</p>
+<form id="loginForm">
+<label for="email">Email</label>
+<input id="email" type="email" required>
+<label for="password">Contraseña</label>
+<input id="password" type="password" required>
+<button type="submit">Ingresar</button>
+</form>
+</section>
 
-  <section id="loginArea" class="panel">
-    <h2>¡Hola, Yami! ♡</h2>
-    <p>Ingresá para administrar tus 24 ventanitas.</p>
-
-    <form id="loginForm">
-      <label for="email">Email</label>
-      <input id="email" type="email" required>
-
-      <label for="password">Contraseña</label>
-      <input id="password" type="password" required>
-
-      <button type="submit">Ingresar</button>
-    </form>
-  </section>
-
-  <section id="privateArea" class="hidden">
-
-    <div class="panel">
-      <h2>¡Hola, Yami! ♡</h2>
-      <p>Desde acá podés preparar y publicar las 24 sorpresas.</p>
-      <button id="logoutButton" class="secondary">Cerrar sesión</button>
-    </div>
-
-    <!-- ESTADÍSTICAS DEL CALENDARIO -->
-
-    <div class="panel" id="statisticsPanel">
-      <h2>Las visitas de Diciembre Mágico ♡</h2>
-
-      <p class="stats-intro">
-        Acá podés ver cuántas personas están llegando al calendario
-        y cuáles son las ventanitas más visitadas.
-      </p>
-
-      <div class="stats-grid">
-
-        <div class="stat-card">
-          <div class="stat-number" id="uniqueVisitors">—</div>
-          <div class="stat-label">Visitantes únicos estimados</div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-number" id="totalVisits">—</div>
-          <div class="stat-label">Visitas registradas</div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-number" id="totalOpenings">—</div>
-          <div class="stat-label">Aperturas de ventanitas</div>
-        </div>
-
-      </div>
-
-      <h3>Aperturas por ventanita</h3>
-      <p class="stats-intro">
-        Cada vez que alguien abre una sorpresa correctamente, se suma una apertura.
-      </p>
-
-      <div id="doorStatistics" class="stats-list">
-        <p>Cargando estadísticas...</p>
-      </div>
-
-      <p id="statsUpdated" class="stats-updated"></p>
-
-      <p id="statsError" class="stats-error hidden"></p>
-
-      <button type="button" id="refreshStatsButton">
-        Actualizar estadísticas ♡
-      </button>
-    </div>
-
-    <div class="panel">
-      <h2>Mis 24 ventanitas</h2>
-      <p>Elegí una puerta para editar su contenido.</p>
-      <div id="doors" class="doors"></div>
-    </div>
-
-    <div id="editor" class="panel hidden">
-      <h2 id="editorHeading">Editar ventanita</h2>
-
-      <form id="doorForm">
-        <input type="hidden" id="doorNumber">
-        <input type="hidden" id="mediaPath">
-
-        <label for="doorTitle">Título</label>
-        <input id="doorTitle" type="text" placeholder="Ej: Una pausa para respirar">
-
-        <label for="doorContent">Contenido</label>
-        <textarea id="doorContent" placeholder="Escribí acá el contenido de esta ventanita..."></textarea>
-
-        <label for="doorType">Tipo de contenido</label>
-        <select id="doorType">
-          <option value="texto">Texto</option>
-          <option value="imagen">Imagen</option>
-          <option value="video">Video</option>
-          <option value="audio">Audio</option>
-          <option value="pdf">PDF</option>
-          <option value="enlace">Enlace</option>
-          <option value="mixto">Mixto</option>
-        </select>
-
-        <label for="mediaFile">Subir un archivo desde tu computadora</label>
-        <input id="mediaFile" type="file">
-
-        <p class="help">
-          Podés subir imágenes, videos, audios o PDF. Tamaño máximo: 50 MB.
-          Los archivos se guardan de forma privada.
-        </p>
-
-        <div id="mediaStatus" class="file-status">
-          Todavía no hay ningún archivo cargado.
-        </div>
-
-        <label for="mediaUrl">O agregar un enlace externo</label>
-        <input id="mediaUrl" type="url" placeholder="https://...">
-
-        <p class="help">
-          Usá esta opción si el recurso está alojado en otro sitio.
-          Si subís un archivo desde tu computadora, no necesitás completar este campo.
-        </p>
-
-        <div class="checkbox-line">
-          <input id="removeMedia" type="checkbox">
-          <label for="removeMedia">Quitar el archivo o enlace actual</label>
-        </div>
-
-        <div class="checkbox-line">
-          <input id="published" type="checkbox">
-          <label for="published">Publicar esta ventanita</label>
-        </div>
-
-        <button type="button" id="previewButton" class="preview-button">Vista previa ♡</button>
-        <button id="saveButton" type="submit">Guardar cambios</button>
-        <button type="button" id="cancelButton" class="secondary">Cancelar</button>
-      </form>
-    </div>
-
-  </section>
-
-  <p id="message" role="status">Cargando...</p>
+<section id="privateArea" class="hidden">
+<div class="panel">
+<h2>¡Hola, Yami! ♡</h2>
+<p>Desde acá podés preparar y publicar las 24 sorpresas.</p>
+<button id="logoutButton" class="secondary">Cerrar sesión</button>
 </div>
 
-<div id="previewModal" class="preview-modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
-  <div class="preview-content">
-    <button type="button" id="closePreview" class="close-preview" aria-label="Cerrar vista previa">×</button>
-    <div id="previewDay" class="preview-day">VENTANITA 01</div>
-    <h3 id="previewTitle"></h3>
-    <div id="previewText"></div>
-    <div id="previewMedia"></div>
-    <div class="preview-hint">Vista previa privada · Esto todavía no se publicó ♡</div>
-  </div>
+<div class="panel" id="statisticsPanel">
+<h2>Las visitas de Diciembre Mágico ♡</h2>
+<p class="stats-intro">Acá podés ver cuántas personas están llegando al calendario y cuáles son las ventanitas más visitadas.</p>
+<div class="stats-grid">
+<div class="stat-card">
+<div class="stat-number" id="uniqueVisitors">—</div>
+<div class="stat-label">Visitantes únicos estimados</div>
+</div>
+<div class="stat-card">
+<div class="stat-number" id="totalVisits">—</div>
+<div class="stat-label">Visitas registradas</div>
+</div>
+<div class="stat-card">
+<div class="stat-number" id="totalOpenings">—</div>
+<div class="stat-label">Aperturas de ventanitas</div>
+</div>
+</div>
+<h3>Aperturas por ventanita</h3>
+<p class="stats-intro">Cada vez que alguien abre una sorpresa correctamente, se suma una apertura.</p>
+<div id="doorStatistics" class="stats-list">Cargando estadísticas...</div>
+<p id="statsUpdated" class="stats-updated"></p>
+<p id="statsError" class="stats-error hidden"></p>
+<button type="button" id="refreshStatsButton">Actualizar estadísticas ♡</button>
+</div>
+
+<div class="panel">
+<h2>Mis 24 ventanitas</h2>
+<p>Elegí una puerta para editar su contenido.</p>
+<div id="doors" class="doors"></div>
+</div>
+
+<div id="editor" class="panel hidden">
+<h2 id="editorHeading">Editar ventanita</h2>
+<form id="doorForm">
+<input type="hidden" id="doorNumber">
+
+<label for="doorTitle">Título</label>
+<input id="doorTitle" type="text" placeholder="Ej: Una pausa para respirar">
+
+<label for="doorContent">Contenido</label>
+<textarea id="doorContent" placeholder="Escribí acá el contenido de esta ventanita..."></textarea>
+
+<label for="mediaFiles">Agregar archivos desde tu computadora</label>
+<input id="mediaFiles" type="file" multiple accept="image/*,video/*,audio/*,application/pdf">
+<p class="help">Podés seleccionar varios archivos juntos: imágenes, videos, audios o PDF. Máximo 50 MB por archivo. Se agregan a los que ya tenga la ventanita.</p>
+<div id="mediaStatus" class="help">Todavía no hay archivos nuevos seleccionados.</div>
+
+<label>Archivos asociados a esta ventanita</label>
+<div id="mediaList" class="file-list">
+<p class="help">Cargando archivos...</p>
+</div>
+
+<label for="mediaUrl">Agregar un enlace externo (opcional)</label>
+<input id="mediaUrl" type="url" placeholder="https://...">
+<p class="help">El enlace se agrega como otro recurso, sin reemplazar los archivos existentes.</p>
+
+<div class="checkbox-line">
+<input id="published" type="checkbox">
+<label for="published">Publicar esta ventanita</label>
+</div>
+
+<button type="button" id="previewButton" class="preview-button">Vista previa ♡</button>
+<button id="saveButton" type="submit">Guardar cambios</button>
+<button type="button" id="cancelButton" class="secondary">Cancelar</button>
+</form>
+</div>
+</section>
+
+<p id="message" role="status">Cargando...</p>
+</div>
+
+<div id="previewModal" class="preview-modal" role="dialog" aria-modal="true">
+<div class="preview-content">
+<button type="button" id="closePreview" class="close-preview" aria-label="Cerrar vista previa">×</button>
+<div id="previewDay" class="preview-day">VENTANITA 01</div>
+<h3 id="previewTitle"></h3>
+<div id="previewText"></div>
+<div id="previewMedia"></div>
+<div class="preview-hint">Vista previa privada · Esto todavía no se publicó ♡</div>
+</div>
 </div>
 
 <script>
-  const SUPABASE_URL = "https://gktohrkxtvednuwadlra.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_KEt1AR5Lbi0MAi9wP35RGQ_NEAJXTia";
-
-  const client = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
-
-  const loginArea = document.getElementById("loginArea");
-  const privateArea = document.getElementById("privateArea");
-  const message = document.getElementById("message");
-  const doorsContainer = document.getElementById("doors");
-  const editor = document.getElementById("editor");
-  const mediaFile = document.getElementById("mediaFile");
-  const mediaStatus = document.getElementById("mediaStatus");
-  const saveButton = document.getElementById("saveButton");
-
-  // Aceptamos MIME habituales y también extensiones, porque iOS a veces
-  // informa un tipo vacío o distinto aunque el archivo sea un MP3 válido.
-
-  function isAllowedMediaFile(file) {
-    const type = (file.type || "").toLowerCase();
-    const name = (file.name || "").toLowerCase();
-    const extension = name.includes(".") ? name.split(".").pop() : "";
-
-    const allowedExtensions = new Set([
-      "jpg", "jpeg", "png", "gif", "webp", "avif",
-      "mp4", "mov", "m4v", "webm",
-      "mp3", "m4a", "wav", "aac", "ogg", "opus", "flac",
-      "pdf"
-    ]);
-
-    return (
-      type.startsWith("image/") ||
-      type.startsWith("video/") ||
-      type.startsWith("audio/") ||
-      type === "application/pdf" ||
-      allowedExtensions.has(extension)
-    );
-  }
-
-  function getMediaContentType(file) {
-    if (file.type) return file.type;
-
-    const name = (file.name || "").toLowerCase();
-    const extension = name.includes(".") ? name.split(".").pop() : "";
-
-    const fallbackTypes = {
-      mp3: "audio/mpeg",
-      m4a: "audio/mp4",
-      wav: "audio/wav",
-      aac: "audio/aac",
-      ogg: "audio/ogg",
-      opus: "audio/ogg",
-      flac: "audio/flac",
-      mp4: "video/mp4",
-      m4v: "video/mp4",
-      mov: "video/quicktime",
-      webm: "video/webm",
-      pdf: "application/pdf",
-      jpg: "image/jpeg",
-      jpeg: "image/jpeg",
-      png: "image/png",
-      gif: "image/gif",
-      webp: "image/webp",
-      avif: "image/avif"
-    };
-
-    return fallbackTypes[extension] || "application/octet-stream";
-  }
-
-  function showMessage(text) {
-    message.textContent = text;
-  }
-
-  // ----------------------------------------
-  // ESTADÍSTICAS
-  // ----------------------------------------
-
-  async function loadStatistics() {
-    const refreshButton = document.getElementById("refreshStatsButton");
-    const uniqueVisitors = document.getElementById("uniqueVisitors");
-    const totalVisits = document.getElementById("totalVisits");
-    const totalOpenings = document.getElementById("totalOpenings");
-    const doorStatistics = document.getElementById("doorStatistics");
-    const statsUpdated = document.getElementById("statsUpdated");
-    const statsError = document.getElementById("statsError");
-
-    refreshButton.disabled = true;
-    refreshButton.textContent = "Actualizando...";
-
-    statsError.classList.add("hidden");
-    statsError.textContent = "";
-
-    try {
-      const { data, error } = await client.rpc("get_calendar_stats");
-
-      if (error) {
-        throw error;
-      }
-
-      if (!data) {
-        throw new Error("No se recibieron estadísticas.");
-      }
-
-      uniqueVisitors.textContent =
-        Number(data.visitantes_unicos || 0).toLocaleString("es-AR");
-
-      totalVisits.textContent =
-        Number(data.visitas_totales || 0).toLocaleString("es-AR");
-
-      totalOpenings.textContent =
-        Number(data.aperturas_totales || 0).toLocaleString("es-AR");
-
-      const openings = data.aperturas_por_ventanita || {};
-
-      doorStatistics.replaceChildren();
-
-      for (let number = 1; number <= 24; number++) {
-        const count = Number(openings[String(number)] || 0);
-
-        const item = document.createElement("div");
-        item.className = "stat-door";
-
-        const day = document.createElement("span");
-        day.className = "stat-door-number";
-        day.textContent = String(number).padStart(2, "0");
-
-        const total = document.createElement("span");
-        total.className = "stat-door-count";
-        total.textContent = count.toLocaleString("es-AR") +
-          (count === 1 ? " apertura" : " aperturas");
-
-        item.append(day, total);
-        doorStatistics.appendChild(item);
-      }
-
-      statsUpdated.textContent =
-        "Última actualización: " +
-        new Date().toLocaleString("es-AR");
-
-    } catch (error) {
-      console.error("Error al cargar estadísticas:", error);
-
-      uniqueVisitors.textContent = "—";
-      totalVisits.textContent = "—";
-      totalOpenings.textContent = "—";
-
-      doorStatistics.replaceChildren();
-
-      const errorText = document.createElement("p");
-      errorText.textContent =
-        "Todavía no pudimos cargar las estadísticas. Revisá la conexión y volvé a intentarlo.";
-
-      doorStatistics.appendChild(errorText);
-
-      statsError.textContent =
-        "Detalle técnico: " + (error.message || "Error desconocido.");
-
-      statsError.classList.remove("hidden");
-
-      statsUpdated.textContent = "";
-    } finally {
-      refreshButton.disabled = false;
-      refreshButton.textContent = "Actualizar estadísticas ♡";
-    }
-  }
-
-  document.getElementById("refreshStatsButton")
-    .addEventListener("click", loadStatistics);
-
-  // ----------------------------------------
-  // VISTA PREVIA
-  // ----------------------------------------
-
-  const previewModal = document.getElementById("previewModal");
-  const previewTitle = document.getElementById("previewTitle");
-  const previewDay = document.getElementById("previewDay");
-  const previewText = document.getElementById("previewText");
-  const previewMedia = document.getElementById("previewMedia");
-
-  let previewObjectUrl = null;
-
-  function escapeHTML(value) {
-    return value.replace(/[&<>"']/g, character => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[character]);
-  }
-
-  function formatInline(value) {
-    let safe = escapeHTML(value);
-    safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-    safe = safe.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>");
-    return safe;
-  }
-
-  function renderPreviewText(value) {
-    previewText.replaceChildren();
-
-    const lines = (value || "").replace(/\r\n?/g, "\n").split("\n");
-    let paragraph = [];
-    let list = null;
-
-    function flushParagraph() {
-      if (!paragraph.length) return;
-
-      const p = document.createElement("p");
-      p.innerHTML = paragraph.map(formatInline).join(" ");
-      previewText.appendChild(p);
-      paragraph = [];
-    }
-
-    function closeList() {
-      if (list) {
-        previewText.appendChild(list);
-        list = null;
-      }
-    }
-
-    for (const rawLine of lines) {
-      const line = rawLine.trim();
-
-      if (!line) {
-        flushParagraph();
-        closeList();
-        continue;
-      }
-
-      const heading = line.match(/^##\s+(.+)$/);
-
-      if (heading) {
-        flushParagraph();
-        closeList();
-
-        const h = document.createElement("h4");
-        h.innerHTML = formatInline(heading[1]);
-        previewText.appendChild(h);
-        continue;
-      }
-
-      if (/^(---|___|\*\*\*)$/.test(line)) {
-        flushParagraph();
-        closeList();
-        previewText.appendChild(document.createElement("hr"));
-        continue;
-      }
-
-      const item = line.match(/^[-*]\s+(.+)$/);
-
-      if (item) {
-        flushParagraph();
-
-        if (!list) list = document.createElement("ul");
-
-        const li = document.createElement("li");
-        li.innerHTML = formatInline(item[1]);
-        list.appendChild(li);
-        continue;
-      }
-
-      closeList();
-      paragraph.push(line);
-    }
-
-    flushParagraph();
-    closeList();
-  }
-
-  function closePreview() {
-    previewModal.classList.remove("visible");
-    previewMedia.replaceChildren();
-
-    if (previewObjectUrl) {
-      URL.revokeObjectURL(previewObjectUrl);
-      previewObjectUrl = null;
-    }
-  }
-
-  function addPreviewMedia(url, type, title) {
-    if (!url) return;
-
-    let element;
-
-    if (type === "imagen") {
-      element = document.createElement("img");
-      element.src = url;
-      element.alt = title || "Imagen de la ventanita";
-
-    } else if (type === "video") {
-      element = document.createElement("video");
-      element.src = url;
-      element.controls = true;
-      element.playsInline = true;
-
-    } else if (type === "audio") {
-      element = document.createElement("audio");
-      element.src = url;
-      element.controls = true;
-
-    } else {
-      const prompt = document.createElement("p");
-      prompt.className = "surprise-prompt";
-      prompt.textContent = "♡ ¡Hacé clic acá y descubrí tu sorpresa!";
-      previewMedia.appendChild(prompt);
-
-      element = document.createElement("a");
-      element.href = url;
-      element.target = "_blank";
-      element.rel = "noopener noreferrer";
-      element.className = "surprise-button";
-      element.textContent = "♡ DESCUBRIR ↗";
-    }
-
-    previewMedia.appendChild(element);
-  }
-
-  async function showPreview() {
-    const number = Number(document.getElementById("doorNumber").value);
-    const title = document.getElementById("doorTitle").value.trim();
-    const content = document.getElementById("doorContent").value;
-    const type = document.getElementById("doorType").value;
-    const selectedFile = mediaFile.files[0];
-    const removeCurrent = document.getElementById("removeMedia").checked;
-    const mediaUrl = document.getElementById("mediaUrl").value.trim();
-    const mediaPath = document.getElementById("mediaPath").value;
-
-    previewDay.textContent = "VENTANITA " + String(number).padStart(2, "0");
-    previewTitle.textContent = title || ("Ventanita " + number);
-
-    renderPreviewText(content);
-    previewMedia.replaceChildren();
-
-    if (previewObjectUrl) {
-      URL.revokeObjectURL(previewObjectUrl);
-      previewObjectUrl = null;
-    }
-
-    previewModal.classList.add("visible");
-
-    try {
-      if (removeCurrent) return;
-
-      if (selectedFile) {
-        previewObjectUrl = URL.createObjectURL(selectedFile);
-        addPreviewMedia(previewObjectUrl, type, title);
-        return;
-      }
-
-      if (mediaUrl) {
-        addPreviewMedia(mediaUrl, type, title);
-        return;
-      }
-
-      if (mediaPath) {
-        const { data, error } = await client.storage
-          .from("diciembre-magico")
-          .createSignedUrl(mediaPath, 3600);
-
-        if (error) throw error;
-
-        addPreviewMedia(data?.signedUrl, type, title);
-      }
-
-    } catch (error) {
-      console.error("Error al preparar la vista previa:", error);
-
-      const errorMessage = document.createElement("p");
-      errorMessage.textContent =
-        "No pudimos cargar el archivo para la vista previa. Revisá que esté guardado y volvé a intentarlo. ♡";
-
-      previewMedia.appendChild(errorMessage);
-    }
-  }
-
-  document.getElementById("previewButton")
-    .addEventListener("click", showPreview);
-
-  document.getElementById("closePreview")
-    .addEventListener("click", closePreview);
-
-  previewModal.addEventListener("click", event => {
-    if (event.target === previewModal) closePreview();
-  });
-
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape") closePreview();
-  });
-
-  // ----------------------------------------
-  // AUTENTICACIÓN Y ACCESO ADMINISTRADOR
-  // ----------------------------------------
-
-  async function checkAdmin() {
-    const { data: { session } } = await client.auth.getSession();
-
-    if (!session) {
-      loginArea.classList.remove("hidden");
-      privateArea.classList.add("hidden");
-      showMessage("");
-      return;
-    }
-
-    const { data, error } = await client.rpc("is_admin");
-
-    if (error || data !== true) {
-      await client.auth.signOut();
-
-      loginArea.classList.remove("hidden");
-      privateArea.classList.add("hidden");
-
-      showMessage("No se pudo verificar el acceso de administradora.");
-      return;
-    }
-
-    loginArea.classList.add("hidden");
-    privateArea.classList.remove("hidden");
-
-    showMessage("Acceso autorizado ♡");
-
-    await loadStatistics();
-    await loadDoors();
-  }
-
-  document.getElementById("loginForm")
-    .addEventListener("submit", async (event) => {
-      event.preventDefault();
-
-      showMessage("Ingresando...");
-
-      const email = document.getElementById("email").value;
-      const password = document.getElementById("password").value;
-
-      const { error } = await client.auth.signInWithPassword({
-        email,
-        password
-      });
-
-      if (error) {
-        showMessage("No se pudo ingresar. Revisá el email y la contraseña.");
-        return;
-      }
-
-      await checkAdmin();
-    });
-
-  document.getElementById("logoutButton")
-    .addEventListener("click", async () => {
-      await client.auth.signOut();
-
-      editor.classList.add("hidden");
-
-      await checkAdmin();
-    });
-
-  // ----------------------------------------
-  // CARGA DE LAS 24 VENTANITAS
-  // ----------------------------------------
-
-  async function loadDoors() {
-    showMessage("Cargando ventanitas...");
-
-    const { data, error } = await client
-      .from("ventanitas")
-      .select("*")
-      .order("numero");
-
-    if (error) {
-      showMessage("No se pudieron cargar las ventanitas: " + error.message);
-      return;
-    }
-
-    const savedDoors = data || [];
-
-    doorsContainer.replaceChildren();
-
-    for (let number = 1; number <= 24; number++) {
-      const door = savedDoors.find(item => item.numero === number);
-
-      const card = document.createElement("div");
-      card.className = "door-card";
-
-      const numberElement = document.createElement("div");
-      numberElement.className = "door-number";
-      numberElement.textContent = String(number).padStart(2, "0");
-
-      const titleElement = document.createElement("div");
-      titleElement.className = "door-title";
-      titleElement.textContent = door?.titulo || "Sin título";
-
-      const statusElement = document.createElement("div");
-      statusElement.className = "status";
-
-      statusElement.textContent = door
-        ? (door.published ? "Publicada" : "Borrador")
-        : "Sin crear";
-
-      const editButton = document.createElement("button");
-      editButton.textContent = "Editar";
-
-      editButton.addEventListener("click", () => openEditor(number, door));
-
-      card.append(numberElement, titleElement, statusElement, editButton);
-
-      doorsContainer.appendChild(card);
-    }
-
-    showMessage("Tus 24 ventanitas están listas ♡");
-  }
-
-  function openEditor(number, door) {
-    document.getElementById("doorNumber").value = number;
-
-    document.getElementById("editorHeading").textContent =
-      "Ventanita " + String(number).padStart(2, "0");
-
-    document.getElementById("doorTitle").value = door?.titulo || "";
-    document.getElementById("doorContent").value = door?.contenido || "";
-    document.getElementById("doorType").value = door?.tipo_contenido || "texto";
-    document.getElementById("mediaUrl").value = door?.media_url || "";
-    document.getElementById("mediaPath").value = door?.media_path || "";
-    document.getElementById("published").checked = door?.published || false;
-
-    mediaFile.value = "";
-
-    document.getElementById("removeMedia").checked = false;
-
-    if (door?.media_path) {
-      mediaStatus.textContent =
-        "♡ Ya hay un archivo privado cargado en esta ventanita.";
-
-    } else if (door?.media_url) {
-      mediaStatus.textContent =
-        "♡ Esta ventanita tiene un enlace externo cargado.";
-
-    } else {
-      mediaStatus.textContent =
-        "Todavía no hay ningún archivo cargado.";
-    }
-
-    editor.classList.remove("hidden");
-    editor.scrollIntoView({ behavior: "smooth" });
-  }
-
-  // ----------------------------------------
-  // SELECCIÓN Y VALIDACIÓN DE ARCHIVOS
-  // ----------------------------------------
-
-  mediaFile.addEventListener("change", () => {
-    const file = mediaFile.files[0];
-
-    if (!file) {
-      return;
-    }
-
-    const maxSize = 50 * 1024 * 1024;
-
-    if (file.size > maxSize) {
-      mediaFile.value = "";
-      mediaStatus.textContent =
-        "El archivo supera los 50 MB. Elegí uno más pequeño.";
-      return;
-    }
-
-    const validType = isAllowedMediaFile(file);
-
-    if (!validType) {
-      mediaFile.value = "";
-      mediaStatus.textContent =
-        "Ese formato no está permitido. Elegí una imagen, video, audio o PDF.";
-      return;
-    }
-
-    mediaStatus.textContent = "Archivo seleccionado: " + file.name;
-  });
-
-  document.getElementById("cancelButton")
-    .addEventListener("click", () => {
-      editor.classList.add("hidden");
-    });
-
-  // ----------------------------------------
-  // GUARDAR VENTANITAS
-  // ----------------------------------------
-
-  document.getElementById("doorForm")
-    .addEventListener("submit", async (event) => {
-      event.preventDefault();
-
-      saveButton.disabled = true;
-
-      try {
-        showMessage("Preparando los cambios...");
-
-        const number = Number(
-          document.getElementById("doorNumber").value
-        );
-
-        const selectedFile = mediaFile.files[0];
-
-        const removeCurrent =
-          document.getElementById("removeMedia").checked;
-
-        const oldPath =
-          document.getElementById("mediaPath").value;
-
-        let mediaPath = oldPath || null;
-
-        let mediaUrl =
-          document.getElementById("mediaUrl").value.trim() || null;
-
-        // Si se seleccionó un archivo nuevo, lo subimos al almacenamiento privado.
-
-        if (selectedFile) {
-          const maxSize = 50 * 1024 * 1024;
-
-          const validType = isAllowedMediaFile(selectedFile);
-
-          if (selectedFile.size > maxSize) {
-            throw new Error("El archivo supera el límite de 50 MB.");
-          }
-
-          if (!validType) {
-            throw new Error("El formato del archivo no está permitido.");
-          }
-
-          showMessage("Subiendo archivo...");
-
-          const safeName = selectedFile.name
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .replace(/[^\w.-]+/g, "_");
-
-          const filePath =
-            "ventanita-" +
-            String(number).padStart(2, "0") +
-            "/" +
-            Date.now() +
-            "-" +
-            safeName;
-
-          const { error: uploadError } = await client.storage
-            .from("diciembre-magico")
-            .upload(filePath, selectedFile, {
-              cacheControl: "3600",
-              upsert: false,
-              contentType: getMediaContentType(selectedFile)
-            });
-
-          if (uploadError) {
-            throw new Error(
-              "No se pudo subir el archivo: " + uploadError.message
-            );
-          }
-
-          mediaPath = filePath;
-          mediaUrl = null;
-
-        } else if (removeCurrent) {
-          mediaPath = null;
-          mediaUrl = null;
-
-        } else if (mediaUrl) {
-          // Si se eligió un enlace externo, dejamos de usar el archivo privado anterior.
-          mediaPath = null;
-        }
-
-        const doorData = {
-          numero: number,
-          titulo: document.getElementById("doorTitle").value.trim(),
-          contenido: document.getElementById("doorContent").value,
-          tipo_contenido: document.getElementById("doorType").value,
-          media_url: mediaUrl,
-          media_path: mediaPath,
-          published: document.getElementById("published").checked,
-          updated_at: new Date().toISOString()
-        };
-
-        showMessage("Guardando ventanita...");
-
-        const { error } = await client
-          .from("ventanitas")
-          .upsert(doorData, { onConflict: "numero" });
-
-        if (error) {
-          throw new Error("No se pudo guardar: " + error.message);
-        }
-
-        // Una vez guardados los cambios, intentamos borrar el archivo anterior
-        // si fue reemplazado o quitado.
-
-        if (oldPath && oldPath !== mediaPath) {
-          const { error: deleteError } = await client.storage
-            .from("diciembre-magico")
-            .remove([oldPath]);
-
-          if (deleteError) {
-            console.warn(
-              "No se pudo eliminar el archivo anterior:",
-              deleteError.message
-            );
-          }
-        }
-
-        editor.classList.add("hidden");
-
-        showMessage("¡Ventanita guardada! ♡");
-
-        await loadDoors();
-
-      } catch (error) {
-        showMessage(error.message || "Ocurrió un error al guardar.");
-
-      } finally {
-        saveButton.disabled = false;
-      }
-    });
-
-  checkAdmin();
+const SUPABASE_URL="https://gktohrkxtvednuwadlra.supabase.co";
+const SUPABASE_KEY="sb_publishable_KEt1AR5Lbi0MAi9wP35RGQ_NEAJXTia";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const $=id=>document.getElementById(id);
+const loginArea=$("loginArea"),privateArea=$("privateArea"),message=$("message"),doorsContainer=$("doors"),editor=$("editor"),mediaFiles=$("mediaFiles"),mediaStatus=$("mediaStatus"),saveButton=$("saveButton");
+
+let currentItems=[],removedItems=[],currentDoor=null,previewUrls=[];
+
+function showMessage(t){message.textContent=t}
+
+function esc(s){
+return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function extOf(name){return (name.split(".").pop()||"").toLowerCase()}
+
+function typeFromFile(f){
+const t=(f.type||"").toLowerCase(),e=extOf(f.name);
+if(t.startsWith("image/")||["jpg","jpeg","png","gif","webp","avif","heic"].includes(e))return"imagen";
+if(t.startsWith("audio/")||["mp3","m4a","wav","aac","ogg","opus","flac"].includes(e))return"audio";
+if(t.startsWith("video/")||["mp4","mov","m4v","webm"].includes(e))return"video";
+if(t==="application/pdf"||e==="pdf")return"pdf";
+return"enlace";
+}
+
+function mimeFor(f){
+if(f.type)return f.type;
+const map={mp3:"audio/mpeg",m4a:"audio/mp4",wav:"audio/wav",aac:"audio/aac",ogg:"audio/ogg",opus:"audio/ogg",flac:"audio/flac",mp4:"video/mp4",m4v:"video/mp4",mov:"video/quicktime",webm:"video/webm",pdf:"application/pdf",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",gif:"image/gif",webp:"image/webp",avif:"image/avif"};
+return map[extOf(f.name)]||"application/octet-stream";
+}
+
+function normalizeLegacy(door){
+const arr=Array.isArray(door?.media_items)?door.media_items:[];
+if(arr.length)return arr.map((x,i)=>({...x,_key:x._key||`saved-${i}`}));
+if(door?.media_path||door?.media_url){
+return[{
+tipo:door.tipo_contenido||"enlace",
+nombre:door.media_path?(door.media_path.split("/").pop()||"Archivo existente"):"Enlace existente",
+media_path:door.media_path||null,
+media_url:door.media_url||null,
+_key:"legacy-existing"
+}];
+}
+return[];
+}
+
+function labelType(t){
+return({imagen:"Imagen",audio:"Audio",video:"Video",pdf:"PDF",enlace:"Enlace"})[t]||"Archivo";
+}
+
+function renderMediaList(){
+const box=$("mediaList");
+box.replaceChildren();
+if(!currentItems.length){
+const p=document.createElement("p");
+p.className="help";
+p.textContent="Todavía no hay archivos asociados.";
+box.append(p);
+return;
+}
+currentItems.forEach((item,index)=>{
+const row=document.createElement("div");
+row.className="file-item";
+const name=document.createElement("div");
+name.className="file-name";
+name.textContent=item.nombre||item.media_path?.split("/").pop()||item.media_url||"Archivo";
+const kind=document.createElement("span");
+kind.className="file-kind";
+kind.textContent=labelType(item.tipo);
+name.append(kind);
+const remove=document.createElement("button");
+remove.type="button";
+remove.className="danger";
+remove.textContent="Quitar";
+remove.addEventListener("click",()=>{
+removedItems.push(item);
+currentItems.splice(index,1);
+renderMediaList();
+});
+row.append(name,remove);
+box.append(row);
+});
+}
+
+// ----------------------------------------
+// ESTADÍSTICAS
+// ----------------------------------------
+
+async function loadStatistics(){
+const b=$("refreshStatsButton");
+b.disabled=true;
+b.textContent="Actualizando...";
+$("statsError").classList.add("hidden");
+try{
+const{data,error}=await client.rpc("get_calendar_stats");
+if(error)throw error;
+if(!data)throw Error("No se recibieron estadísticas.");
+$("uniqueVisitors").textContent=Number(data.visitantes_unicos||0).toLocaleString("es-AR");
+$("totalVisits").textContent=Number(data.visitas_totales||0).toLocaleString("es-AR");
+$("totalOpenings").textContent=Number(data.aperturas_totales||0).toLocaleString("es-AR");
+const openings=data.aperturas_por_ventanita||{},list=$("doorStatistics");
+list.replaceChildren();
+for(let n=1;n<=24;n++){
+const d=document.createElement("div");
+d.className="stat-door";
+const a=document.createElement("span");
+a.className="stat-door-number";
+a.textContent=String(n).padStart(2,"0");
+const c=document.createElement("span");
+c.textContent=Number(openings[String(n)]||0).toLocaleString("es-AR")+" aperturas";
+d.append(a,c);
+list.append(d);
+}
+$("statsUpdated").textContent="Última actualización: "+new Date().toLocaleString("es-AR");
+}catch(e){
+console.error(e);
+$("uniqueVisitors").textContent=$("totalVisits").textContent=$("totalOpenings").textContent="—";
+$("statsError").textContent="No pudimos cargar las estadísticas. "+(e.message||"");
+$("statsError").classList.remove("hidden");
+}finally{
+b.disabled=false;
+b.textContent="Actualizar estadísticas ♡";
+}
+}
+
+$("refreshStatsButton").addEventListener("click",loadStatistics);
+
+// ----------------------------------------
+// AUTENTICACIÓN
+// ----------------------------------------
+
+async function checkAdmin(){
+const{data:{session}}=await client.auth.getSession();
+if(!session){
+loginArea.classList.remove("hidden");
+privateArea.classList.add("hidden");
+showMessage("");
+return;
+}
+const{data,error}=await client.rpc("is_admin");
+if(error||data!==true){
+await client.auth.signOut();
+loginArea.classList.remove("hidden");
+privateArea.classList.add("hidden");
+showMessage("No se pudo verificar el acceso de administradora.");
+return;
+}
+loginArea.classList.add("hidden");
+privateArea.classList.remove("hidden");
+showMessage("Acceso autorizado ♡");
+await loadStatistics();
+await loadDoors();
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+e.preventDefault();
+showMessage("Ingresando...");
+const{error}=await client.auth.signInWithPassword({
+email:$("email").value,
+password:$("password").value
+});
+if(error){
+showMessage("No se pudo ingresar. Revisá el email y la contraseña.");
+return;
+}
+await checkAdmin();
+});
+
+$("logoutButton").addEventListener("click",async()=>{
+await client.auth.signOut();
+editor.classList.add("hidden");
+await checkAdmin();
+});
+
+// ----------------------------------------
+// CARGA DE LAS 24 VENTANITAS
+// ----------------------------------------
+
+async function loadDoors(){
+showMessage("Cargando ventanitas...");
+const{data,error}=await client.from("ventanitas").select("*").order("numero");
+if(error){
+showMessage("No se pudieron cargar las ventanitas: "+error.message);
+return;
+}
+const saved=data||[];
+doorsContainer.replaceChildren();
+for(let n=1;n<=24;n++){
+const door=saved.find(x=>x.numero===n);
+const card=document.createElement("div");
+card.className="door-card";
+const num=document.createElement("div");
+num.className="door-number";
+num.textContent=String(n).padStart(2,"0");
+const title=document.createElement("div");
+title.className="door-title";
+title.textContent=door?.titulo||"Sin título";
+const status=document.createElement("div");
+status.className="status";
+status.textContent=door?(door.published?"Publicada":"Borrador"):"Sin crear";
+const btn=document.createElement("button");
+btn.textContent="Editar";
+btn.addEventListener("click",()=>openEditor(n,door));
+card.append(num,title,status,btn);
+doorsContainer.append(card);
+}
+showMessage("Tus 24 ventanitas están listas ♡");
+}
+
+function openEditor(n,door){
+currentDoor=door||null;
+currentItems=normalizeLegacy(door);
+removedItems=[];
+$("doorNumber").value=n;
+$("editorHeading").textContent="Ventanita "+String(n).padStart(2,"0");
+$("doorTitle").value=door?.titulo||"";
+$("doorContent").value=door?.contenido||"";
+$("published").checked=!!door?.published;
+$("mediaUrl").value="";
+mediaFiles.value="";
+mediaStatus.textContent="Todavía no hay archivos nuevos seleccionados.";
+renderMediaList();
+editor.classList.remove("hidden");
+editor.scrollIntoView({behavior:"smooth"});
+}
+
+mediaFiles.addEventListener("change",()=>{
+const files=[...mediaFiles.files];
+const bad=files.find(f=>f.size>50*1024*1024);
+if(bad){
+mediaFiles.value="";
+mediaStatus.textContent=`${bad.name} supera los 50 MB. Elegí un archivo más pequeño.`;
+return;
+}
+mediaStatus.textContent=files.length?`${files.length} archivo(s) seleccionado(s): `+files.map(f=>f.name).join(", "):"Todavía no hay archivos nuevos seleccionados.";
+});
+
+// ----------------------------------------
+// VISTA PREVIA
+// ----------------------------------------
+
+function inline(s){
+return esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,"$1<em>$2</em>");
+}
+
+function renderText(target,value){
+target.replaceChildren();
+let p=[];
+const flush=()=>{
+if(p.length){
+const el=document.createElement("p");
+el.innerHTML=p.map(inline).join(" ");
+target.append(el);
+p=[];
+}
+};
+let ul=null;
+const close=()=>{if(ul){target.append(ul);ul=null;}};
+for(const raw of (value||"").replace(/\r\n?/g,"\n").split("\n")){
+const s=raw.trim();
+if(!s){flush();close();continue;}
+let m=s.match(/^##\s+(.+)$/);
+if(m){
+flush();close();
+const h=document.createElement("h4");
+h.innerHTML=inline(m[1]);
+target.append(h);
+continue;
+}
+if(/^(---|___|\*\*\*)$/.test(s)){
+flush();close();
+target.append(document.createElement("hr"));
+continue;
+}
+m=s.match(/^[-*]\s+(.+)$/);
+if(m){
+flush();
+if(!ul)ul=document.createElement("ul");
+const li=document.createElement("li");
+li.innerHTML=inline(m[1]);
+ul.append(li);
+continue;
+}
+close();
+p.push(s);
+}
+flush();close();
+}
+
+function renderPreviewItem(item,url){
+const wrap=document.createElement("div");
+const t=item.tipo;
+if(t==="imagen"){
+const img=document.createElement("img");
+img.src=url;
+img.alt=item.nombre||"Imagen";
+wrap.append(img);
+}else if(t==="audio"){
+const audio=document.createElement("audio");
+audio.controls=true;
+audio.src=url;
+wrap.append(audio);
+}else if(t==="video"){
+const v=document.createElement("video");
+v.controls=true;
+v.playsInline=true;
+v.src=url;
+wrap.append(v);
+}else{
+const a=document.createElement("a");
+a.href=url;
+a.target="_blank";
+a.rel="noopener noreferrer";
+a.className="media-action other-action";
+a.textContent=t==="pdf"?"♡ ABRIR PDF ↗":"♡ DESCUBRIR ↗";
+wrap.append(a);
+}
+$("previewMedia").append(wrap);
+}
+
+async function showPreview(){
+const n=Number($("doorNumber").value);
+$("previewDay").textContent="VENTANITA "+String(n).padStart(2,"0");
+$("previewTitle").textContent=$("doorTitle").value.trim()||"Ventanita "+n;
+renderText($("previewText"),$("doorContent").value);
+const area=$("previewMedia");
+area.replaceChildren();
+previewUrls.forEach(u=>URL.revokeObjectURL(u));
+previewUrls=[];
+$("previewModal").classList.add("visible");
+
+const files=[...mediaFiles.files];
+for(const f of files){
+const u=URL.createObjectURL(f);
+previewUrls.push(u);
+renderPreviewItem({tipo:typeFromFile(f),nombre:f.name},u);
+}
+
+for(const item of currentItems){
+let url=item.media_url||null;
+if(item.media_path){
+const{data,error}=await client.storage.from("diciembre-magico").createSignedUrl(item.media_path,900);
+if(error){
+const p=document.createElement("p");
+p.textContent="No se pudo cargar la vista previa de "+(item.nombre||"un archivo")+".";
+area.append(p);
+continue;
+}
+url=data?.signedUrl;
+}
+if(url)renderPreviewItem(item,url);
+}
+
+const external=$("mediaUrl").value.trim();
+if(external)renderPreviewItem({tipo:"enlace",nombre:"Enlace externo"},external);
+}
+
+function closePreview(){
+$("previewModal").classList.remove("visible");
+previewUrls.forEach(u=>URL.revokeObjectURL(u));
+previewUrls=[];
+}
+
+$("previewButton").addEventListener("click",showPreview);
+$("closePreview").addEventListener("click",closePreview);
+$("previewModal").addEventListener("click",e=>{
+if(e.target===$("previewModal"))closePreview();
+});
+document.addEventListener("keydown",e=>{
+if(e.key==="Escape")closePreview();
+});
+
+// ----------------------------------------
+// CANCELAR
+// ----------------------------------------
+
+$("cancelButton").addEventListener("click",()=>{
+editor.classList.add("hidden");
+});
+
+// ----------------------------------------
+// GUARDAR VENTANITAS
+// ----------------------------------------
+
+$("doorForm").addEventListener("submit",async e=>{
+e.preventDefault();
+saveButton.disabled=true;
+const uploadedPaths=[];
+
+try{
+const n=Number($("doorNumber").value);
+showMessage("Preparando los cambios...");
+
+let items=currentItems.map(({_key,...item})=>({...item}));
+const files=[...mediaFiles.files];
+
+for(const f of files){
+if(f.size>50*1024*1024)throw Error(`${f.name} supera los 50 MB.`);
+showMessage("Subiendo "+f.name+"...");
+
+const safe=f.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w.-]+/g,"_");
+const path=`ventanita-${String(n).padStart(2,"0")}/${Date.now()}-${Math.random().toString(36).slice(2,8)}-${safe}`;
+
+const{error}=await client.storage.from("diciembre-magico").upload(path,f,{
+cacheControl:"3600",
+upsert:false,
+contentType:mimeFor(f)
+});
+
+if(error)throw Error("No se pudo subir "+f.name+": "+error.message);
+
+uploadedPaths.push(path);
+items.push({
+tipo:typeFromFile(f),
+nombre:f.name,
+media_path:path,
+media_url:null
+});
+}
+
+const ext=$("mediaUrl").value.trim();
+if(ext){
+if(!/^https?:\/\//i.test(ext))throw Error("El enlace debe comenzar con https:// o http://.");
+items.push({
+tipo:"enlace",
+nombre:"Enlace externo",
+media_path:null,
+media_url:ext
+});
+}
+
+// Los archivos anteriores se conservan en la lista.
+// No se eliminan ni se mueven al guardar cambios de texto.
+
+const doorData={
+numero:n,
+titulo:$("doorTitle").value.trim(),
+contenido:$("doorContent").value,
+tipo_contenido:"mixto",
+media_url:null,
+media_path:null,
+media_items:items.map(({_key,...x})=>x),
+published:$("published").checked,
+updated_at:new Date().toISOString()
+};
+
+showMessage("Guardando ventanita...");
+
+const{error}=await client.from("ventanitas").upsert(doorData,{onConflict:"numero"});
+if(error)throw Error("No se pudo guardar: "+error.message);
+
+// Solo se eliminan los archivos que vos quitaste expresamente,
+// y únicamente después de confirmar que el registro se guardó.
+
+const pathsToDelete=removedItems.map(x=>x.media_path).filter(Boolean);
+if(pathsToDelete.length){
+const{error:delError}=await client.storage.from("diciembre-magico").remove([...new Set(pathsToDelete)]);
+if(delError)console.warn("No se pudieron eliminar algunos archivos quitados:",delError.message);
+}
+
+editor.classList.add("hidden");
+showMessage("¡Ventanita guardada! ♡");
+await loadDoors();
+
+}catch(err){
+console.error(err);
+showMessage(err.message||"Ocurrió un error al guardar.");
+if(uploadedPaths.length){
+console.warn("Quedaron archivos subidos que no se asociaron al registro; no se borraron automáticamente por seguridad.",uploadedPaths);
+}
+}finally{
+saveButton.disabled=false;
+}
+});
+
+checkAdmin();
 </script>
 </body>
 </html>
